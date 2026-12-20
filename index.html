@@ -174,6 +174,9 @@ tr.click:hover td{background:#F5FAFD}
 .pager span:last-child{display:flex;gap:6px}
 .note{display:flex;gap:10px;align-items:flex-start;background:var(--brand-50);border:1px solid #BFE9F7;padding:12px 14px;border-radius:12px;font-size:13.5px;color:var(--body);margin-bottom:16px}
 .note .ic{color:var(--brand-ink);margin-top:1px}
+a.btn{text-decoration:none}
+.livin-frame{border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:#0B1A3A;height:calc(100vh - 210px);min-height:640px}
+.livin-frame iframe{width:100%;height:100%;border:0;display:block}
 
 /* ---------- modal ---------- */
 .overlay{position:fixed;inset:0;background:rgba(11,42,60,.5);backdrop-filter:blur(2px);display:flex;align-items:flex-start;justify-content:center;padding:36px 16px;overflow:auto;z-index:50}
@@ -220,6 +223,7 @@ tr.click:hover td{background:#F5FAFD}
   .head h2{font-size:21px}
   .toolbar select{flex:1}
   .toast{left:14px;right:14px;bottom:14px}
+  .livin-frame{height:82vh;min-height:560px;border-radius:12px}
 }
 </style>
 </head>
@@ -319,7 +323,6 @@ tr.click:hover td{background:#F5FAFD}
 </svg>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 /* ================= KONFIGURASI ================= */
 const SUPABASE_URL = 'https://tdeofaooumcvzynfyvvv.supabase.co';
@@ -665,77 +668,13 @@ function formInfo(r) {
 }
 
 /* ================= AKUISISI LIVIN' FOOD ================= */
-async function viewLivin() {
-  const { data, error } = await sb.from('livin_upload').select('*').order('uploaded_at', { ascending: false }).limit(1);
-  if (error) return $('#view').innerHTML = `<div class="msg err">${esc(errText(error))}</div>`;
-  const up = data[0]; state.livin = up;
+const LIVIN_URL = 'https://enncreative.github.io/Dashboard-Monitoring-Akuisisi-Livin-Food/';
+function viewLivin() {
   const admin = can('raja', 'mti');
-  const head = `<div class="head"><div><div class="eyebrow">Akuisisi Livin’ Food</div><h2>Monitoring Akuisisi Livin’ Food</h2>
-    <div class="desc">Update terakhir: <b style="color:var(--text)">${up ? fmtWaktu(up.uploaded_at) : '–'}</b>${up ? ` · ${esc(up.nama_file || '')} · oleh ${esc(up.uploaded_by_nama || '–')}` : ''}</div></div>
-    <div class="actions">${admin ? `<input type="file" id="lfFile" accept=".xlsx,.xls,.csv" class="hidden"><button class="btn yellow" id="lfUp" type="button">${ic('up')}Upload Excel</button>` : ''}</div></div>`;
-  if (!up) {
-    $('#view').innerHTML = head + `<div class="panel empty">${ic('chart')}<div>Belum ada data. ${admin ? 'Upload file Excel Livin’ Food untuk menampilkan dashboard.' : 'Menunggu Admin meng-upload file Excel Livin’ Food.'}</div></div>`;
-    return bindUpload();
-  }
-  const H = up.headers, R = up.rows;
-  const numCols = H.filter((h, i) => R.length && R.filter(r => r[i] !== null && r[i] !== '' && !isNaN(Number(r[i]))).length >= R.length * 0.8);
-  const catCols = H.filter(h => !numCols.includes(h) && new Set(R.map(r => r[H.indexOf(h)])).size <= Math.max(60, R.length * 0.5) && new Set(R.map(r => r[H.indexOf(h)])).size > 1);
-  const guess = (list, words) => list.find(h => words.some(w => String(h).toLowerCase().includes(w))) || list[0] || '';
-  const s = { group: guess(catCols, ['cabang', 'area', 'unit', 'kanca', 'my', 'nama']), metric: '', q: '', page: 0 };
-  $('#view').innerHTML = head + `
-  <div class="kpis" id="lfKpi"></div>
-  <div class="panel"><div class="toolbar">
-    <select id="lfG" aria-label="Kelompokkan menurut">${catCols.map(h => `<option ${h === s.group ? 'selected' : ''}>${esc(h)}</option>`).join('') || '<option value="">(tidak ada kolom kategori)</option>'}</select>
-    <select id="lfM" aria-label="Nilai"><option value="">Jumlah baris</option>${numCols.map(h => `<option>${esc(h)}</option>`).join('')}</select>
-  </div><div class="ptitle"><h3 id="lfChartT"></h3></div><div class="bars" id="lfBars"></div></div>
-  <div class="panel"><div class="toolbar"><div class="search">${ic('search')}<input id="lfQ" placeholder="Cari di semua kolom…" aria-label="Cari"></div></div>
-  <div class="tbl-wrap" style="max-height:520px"><table><thead><tr>${H.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody id="lfBody"></tbody></table></div>
-  <div class="pager"><span id="lfInfo"></span><span><button class="btn ghost sm" id="lfPrev" type="button">‹ Sebelumnya</button> <button class="btn ghost sm" id="lfNext" type="button">Berikutnya ›</button></span></div></div>`;
-  const draw = () => {
-    const gi = H.indexOf(s.group), mi = s.metric ? H.indexOf(s.metric) : -1;
-    const agg = {};
-    R.forEach(r => { const k = gi >= 0 ? (r[gi] ?? '(kosong)') : 'Semua'; agg[k] = (agg[k] || 0) + (mi >= 0 ? Number(r[mi]) || 0 : 1); });
-    const list = Object.entries(agg).sort((a, b) => b[1] - a[1]);
-    const max = list.length ? list[0][1] : 1;
-    const total = list.reduce((a, x) => a + x[1], 0);
-    $('#lfKpi').innerHTML = kpi('file', '', 'Total baris data', num(R.length)) + kpi('chart', 'ok', s.metric ? 'Total ' + s.metric : 'Jumlah data', num(Math.round(total))) + kpi('store', 'warn', 'Jumlah ' + (s.group || 'kelompok'), num(list.length)) + kpi('check', 'y', 'Tertinggi', esc(list[0]?.[0] ?? '–'), list[0] ? num(Math.round(list[0][1])) : '');
-    $('#lfChartT').textContent = `${s.metric ? s.metric : 'Jumlah data'} per ${s.group || '–'}`;
-    $('#lfBars').innerHTML = list.slice(0, 15).map(([k, v]) => `<div class="bar"><span class="l" title="${esc(k)}">${esc(k)}</span><div class="t"><div class="f" style="width:${(v / max * 100).toFixed(1)}%"></div></div><span class="n">${num(Math.round(v))}</span></div>`).join('') + (list.length > 15 ? `<div class="muted" style="font-size:13px">+${list.length - 15} lainnya</div>` : '');
-    const q = s.q.toLowerCase();
-    const rows = q ? R.filter(r => r.some(c => String(c ?? '').toLowerCase().includes(q))) : R;
-    const per = 50, pages = Math.max(1, Math.ceil(rows.length / per)); s.page = Math.min(s.page, pages - 1);
-    $('#lfBody').innerHTML = rows.slice(s.page * per, s.page * per + per).map(r => `<tr>${H.map((h, i) => `<td>${esc(r[i] ?? '')}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${H.length}" class="empty">Tidak ada data yang cocok.</td></tr>`;
-    $('#lfInfo').textContent = rows.length ? `${s.page * per + 1}–${Math.min(rows.length, s.page * per + per)} dari ${num(rows.length)}` : '';
-    $('#lfPrev').disabled = s.page === 0; $('#lfNext').disabled = s.page >= pages - 1;
-  };
-  $('#lfG').onchange = e => { s.group = e.target.value; draw(); };
-  $('#lfM').onchange = e => { s.metric = e.target.value; draw(); };
-  $('#lfQ').oninput = e => { s.q = e.target.value; s.page = 0; draw(); };
-  $('#lfPrev').onclick = () => { s.page--; draw(); };
-  $('#lfNext').onclick = () => { s.page++; draw(); };
-  bindUpload(); draw();
-}
-function bindUpload() {
-  if (!$('#lfUp')) return;
-  $('#lfUp').onclick = () => $('#lfFile').click();
-  $('#lfFile').onchange = async e => {
-    const file = e.target.files[0]; if (!file) return;
-    if (file.size > 15 * 1024 * 1024) return toast('File terlalu besar (maks 15 MB).', true);
-    $('#lfUp').disabled = true; $('#lfUp').textContent = 'Mengupload…';
-    try {
-      const wb = XLSX.read(await file.arrayBuffer(), { cellDates: true });
-      const ws = wb.Sheets[wb.SheetNames[0]];
-      const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null, raw: true });
-      const hi = aoa.findIndex(r => r.filter(c => c !== null && c !== '').length >= 2);
-      if (hi < 0) throw new Error('Tidak menemukan baris judul kolom di sheet pertama.');
-      const headers = aoa[hi].map((h, i) => (h === null || h === '' ? `Kolom ${i + 1}` : String(h).trim()));
-      const rows = aoa.slice(hi + 1).filter(r => r.some(c => c !== null && c !== '')).map(r => headers.map((_, i) => { const c = r[i]; return c instanceof Date ? c.toISOString().slice(0, 10) : c; }));
-      if (!rows.length) throw new Error('Sheet tidak berisi data.');
-      const { error } = await sb.from('livin_upload').insert({ nama_file: file.name.slice(0, 200), headers, rows, jumlah_baris: rows.length, uploaded_by_nama: state.profile.nama });
-      if (error) throw error;
-      toast(`Berhasil: ${num(rows.length)} baris data`); viewLivin();
-    } catch (err) { toast('Gagal upload: ' + errText(err), true); $('#lfUp').disabled = false; $('#lfUp').textContent = 'Upload Excel'; }
-  };
+  $('#view').innerHTML = `
+  <div class="head"><div><div class="eyebrow">Akuisisi Livin’ Food</div><h2>Monitoring Akuisisi Livin’ Food</h2><div class="desc">Data langsung dari Dashboard Monitoring Akuisisi Livin’ Food.</div></div>
+  <div class="actions"><a class="btn ghost" href="${LIVIN_URL}" target="_blank" rel="noopener">${ic('chart')}Buka layar penuh</a>${admin ? `<a class="btn yellow" href="${LIVIN_URL}admin.html" target="_blank" rel="noopener">${ic('up')}Upload data</a>` : ''}</div></div>
+  <div class="livin-frame"><iframe src="${LIVIN_URL}" title="Dashboard Monitoring Akuisisi Livin’ Food" loading="lazy"></iframe></div>`;
 }
 
 /* ================= PENGGUNA (ADMIN RAJA) ================= */
