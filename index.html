@@ -497,12 +497,15 @@ async function viewMY() {
   await loadMasterMY();
   const rows = state.masterMY;
   $('#view').innerHTML = `
-  <div class="head"><div><div class="eyebrow">Master data</div><h2>Daftar Nama MY</h2><div class="desc">Muncul sebagai pilihan Nama MY di form Incoming. NIP terisi otomatis.</div></div>
-  <div class="actions"><button class="btn" id="addMY" type="button">${ic('plus')}Tambah Nama MY</button></div></div>
+  <div class="head"><div><div class="eyebrow">Master data</div><h2>Daftar Nama MY</h2><div class="desc">Muncul sebagai pilihan Nama MY di form Incoming. NIP terisi otomatis. Tambah satu per satu, atau isi Template Excel lalu Upload bulk.</div></div>
+  <div class="actions"><button class="btn ghost" id="tplMY" type="button">${ic('down')}Template Excel</button><input type="file" id="fileMY" accept=".xlsx,.xls,.csv" class="hidden"><button class="btn yellow" id="bulkMY" type="button">${ic('up')}Upload bulk</button><button class="btn" id="addMY" type="button">${ic('plus')}Tambah Nama MY</button></div></div>
   <div class="panel"><div class="tbl-wrap"><table><thead><tr><th>Nama MY</th><th>NIP</th><th>Status</th><th></th></tr></thead><tbody>
   ${rows.length ? rows.map(r => `<tr><td>${esc(r.nama)}</td><td>${esc(r.nip)}</td><td><span class="pill ${r.aktif ? 'aktif' : 'nonaktif'}">${r.aktif ? 'Aktif' : 'Nonaktif'}</span></td><td style="text-align:right"><button class="btn ghost sm" data-id="${r.id}" type="button">Ubah</button></td></tr>`).join('') : emptyRow(4, 'Belum ada Nama MY. Tambahkan dulu sebelum mengisi Incoming.', 'id')}
   </tbody></table></div></div>`;
   $('#addMY').onclick = () => formMY();
+  $('#tplMY').onclick = templateMY;
+  $('#bulkMY').onclick = () => $('#fileMY').click();
+  $('#fileMY').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) await bulkMY(f); };
   $('#view').querySelectorAll('[data-id]').forEach(b => b.onclick = () => formMY(rows.find(r => r.id == b.dataset.id)));
 }
 function formMY(r) {
@@ -517,6 +520,90 @@ function formMY(r) {
     const { error } = r ? await sb.from('master_my').update(v).eq('id', r.id) : await sb.from('master_my').insert(v);
     if (error) return toast(/duplicate/.test(error.message) ? 'Nama MY sudah ada.' : errText(error), true);
     closeModal(); toast('Tersimpan'); viewMY();
+  };
+}
+
+function templateMY() {
+  const ws = XLSX.utils.aoa_to_sheet([['Nama MY', 'NIP', 'Status']]);
+  ws['!cols'] = [{ wch: 32 }, { wch: 20 }, { wch: 12 }];
+  const help = XLSX.utils.aoa_to_sheet([
+    ['Petunjuk pengisian'],
+    ['1. Isi mulai baris ke-2 di sheet "Nama MY". Satu baris untuk satu Marketing Yokke.'],
+    ['2. Nama MY wajib, 2–100 huruf. Nama tidak boleh sama dengan baris lain.'],
+    ['3. NIP wajib, maksimal 30 karakter. Ketik sebagai teks supaya angka 0 di depan tidak hilang.'],
+    ['4. Status diisi Aktif atau Nonaktif. Kalau kosong, dianggap Aktif.'],
+    ['5. Kalau NIP atau Nama sudah ada di Dashboard Yokke, datanya diperbarui. Kalau belum ada, ditambahkan.'],
+    ['6. Data yang tidak ada di file tidak dihapus.']]);
+  help['!cols'] = [{ wch: 100 }];
+  for (let r = 2; r <= 501; r++) ws['B' + r] = { t: 's', v: '', z: '@' };
+  ws['!ref'] = 'A1:C501';
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Nama MY');
+  XLSX.utils.book_append_sheet(wb, help, 'Petunjuk');
+  XLSX.writeFile(wb, 'Template Nama MY dan NIP.xlsx');
+}
+
+async function bulkMY(file) {
+  let aoa;
+  try {
+    const wb = XLSX.read(await file.arrayBuffer(), { raw: false });
+    const ws = wb.Sheets['Nama MY'] || wb.Sheets[wb.SheetNames[0]];
+    aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });
+  } catch (e) { return toast('File tidak bisa dibaca. Pakai file Excel dari template.', true); }
+  const hi = aoa.findIndex(r => r.some(c => /nama/i.test(String(c))) && r.some(c => /nip/i.test(String(c))));
+  if (hi < 0) return toast('Kolom "Nama MY" dan "NIP" tidak ditemukan. Pakai template Excel.', true);
+  const H = aoa[hi].map(c => String(c).trim().toLowerCase());
+  const iN = H.findIndex(h => /nama/.test(h)), iP = H.findIndex(h => /nip/.test(h)), iS = H.findIndex(h => /status|aktif/.test(h));
+  await loadMasterMY();
+  const ada = state.masterMY, lower = x => String(x || '').trim().toLowerCase();
+  const seenN = new Set(), seenP = new Set(), out = [];
+  aoa.slice(hi + 1).forEach((r, k) => {
+    const nama = String(r[iN] ?? '').replace(/\s+/g, ' ').trim(), nip = String(r[iP] ?? '').trim();
+    const st = iS >= 0 ? lower(r[iS]) : '';
+    if (!nama && !nip) return;
+    const o = { baris: hi + k + 2, nama, nip, aktif: !/^(non|tidak|n$|0$|false)/.test(st) };
+    if (nama.length < 2 || nama.length > 100) o.err = 'Nama MY harus 2–100 huruf';
+    else if (!nip || nip.length > 30) o.err = 'NIP wajib, maksimal 30 karakter';
+    else if (st && !/^(aktif|nonaktif|non aktif|non-aktif|ya|tidak|y|n|1|0|true|false)$/.test(st)) o.err = 'Status harus Aktif atau Nonaktif';
+    else if (seenN.has(lower(nama))) o.err = 'Nama MY dobel di file';
+    else if (seenP.has(nip)) o.err = 'NIP dobel di file';
+    if (!o.err) {
+      seenN.add(lower(nama)); seenP.add(nip);
+      const byP = ada.filter(m => m.nip === nip), byN = ada.find(m => lower(m.nama) === lower(nama));
+      const cocok = byP.length === 1 ? byP[0] : byN;
+      if (cocok && byN && byN.id !== cocok.id) o.err = `Nama MY sudah dipakai NIP ${byN.nip}`;
+      else if (cocok) { o.id = cocok.id; o.aksi = cocok.nama === nama && cocok.nip === nip && cocok.aktif === o.aktif ? 'sama' : 'ubah'; o.lama = cocok; }
+      else o.aksi = 'baru';
+    }
+    out.push(o);
+  });
+  if (!out.length) return toast('Tidak ada data di file.', true);
+  const nB = out.filter(o => o.aksi === 'baru').length, nU = out.filter(o => o.aksi === 'ubah').length, nS = out.filter(o => o.aksi === 'sama').length, nE = out.filter(o => o.err).length;
+  const lbl = o => o.err ? `<span class="pill tolak">${esc(o.err)}</span>` : o.aksi === 'baru' ? '<span class="pill approve">Baru</span>' : o.aksi === 'ubah' ? `<span class="pill proses">Diperbarui</span>${o.lama.nama !== o.nama ? `<div class="sub">dulu: ${esc(o.lama.nama)}</div>` : ''}${o.lama.nip !== o.nip ? `<div class="sub">NIP dulu: ${esc(o.lama.nip)}</div>` : ''}` : '<span class="muted">Tidak berubah</span>';
+  modal(`<div class="mh"><h3>Cek data upload Nama MY</h3><button class="x" data-close type="button" aria-label="Tutup">${ic('x')}</button></div>
+  <div class="mb"><div class="kpis" style="margin-bottom:14px">${kpi('plus', 'ok', 'Baru', num(nB)) + kpi('swap', 'warn', 'Diperbarui', num(nU)) + kpi('check', '', 'Tidak berubah', num(nS)) + kpi('x', '', 'Error', num(nE))}</div>
+  ${nE ? `<div class="note" style="margin-bottom:12px">${ic('info')}Baris yang error tidak ikut disimpan. Perbaiki di Excel lalu upload lagi kalau perlu.</div>` : ''}
+  <div class="tbl-wrap" style="max-height:380px"><table><thead><tr><th>Baris</th><th>Nama MY</th><th>NIP</th><th>Status</th><th>Hasil</th></tr></thead><tbody>
+  ${out.map(o => `<tr><td class="muted">${o.baris}</td><td><b>${esc(o.nama || '–')}</b></td><td class="nw">${esc(o.nip || '–')}</td><td>${o.aktif ? 'Aktif' : 'Nonaktif'}</td><td>${lbl(o)}</td></tr>`).join('')}
+  </tbody></table></div></div>
+  <div class="mf"><div class="r"><button class="btn ghost" type="button" data-close>Batal</button><button class="btn" type="button" id="goMY" ${nB + nU ? '' : 'disabled'}>Simpan ${num(nB + nU)} data</button></div></div>`);
+  $('#goMY').onclick = async () => {
+    const b = $('#goMY'); b.disabled = true; b.textContent = 'Menyimpan…';
+    const gagal = [];
+    const ubah = out.filter(o => o.aksi === 'ubah');
+    // ganti nama sementara dulu agar tukar-nama antarbaris tidak bentrok
+    for (const o of ubah) if (o.lama.nama !== o.nama) await sb.from('master_my').update({ nama: `~${o.id}~${Date.now()}`.slice(0, 100) }).eq('id', o.id);
+    for (const o of ubah) { const { error } = await sb.from('master_my').update({ nama: o.nama, nip: o.nip, aktif: o.aktif }).eq('id', o.id); if (error) { gagal.push(`${o.nama}: ${errText(error)}`); if (o.lama.nama !== o.nama) await sb.from('master_my').update({ nama: o.lama.nama }).eq('id', o.id); } }
+    const baru = out.filter(o => o.aksi === 'baru').map(o => ({ nama: o.nama, nip: o.nip, aktif: o.aktif }));
+    for (let i = 0; i < baru.length; i += 200) {
+      const part = baru.slice(i, i + 200);
+      const { error } = await sb.from('master_my').insert(part);
+      if (error) for (const v of part) { const { error: e2 } = await sb.from('master_my').insert(v); if (e2) gagal.push(`${v.nama}: ${/duplicate/.test(e2.message) ? 'Nama MY sudah ada' : errText(e2)}`); }
+    }
+    closeModal(); viewMY();
+    const ok = nB + nU - gagal.length;
+    if (gagal.length) toast(`${num(ok)} data tersimpan, ${gagal.length} gagal: ${gagal.slice(0, 3).join('; ')}${gagal.length > 3 ? '…' : ''}`, true);
+    else toast(`${num(ok)} data Nama MY tersimpan`);
   };
 }
 
