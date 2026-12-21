@@ -468,7 +468,7 @@ async function boot() {
 
 /* ================= NAVIGASI ================= */
 function menus() {
-  if (can('marketing')) return [['incoming', 'Pengajuan EDC', 'inbox', '', 'Pengajuan'], ['ajukan', 'Ajukan EDC', 'plus', '', 'Ajukan']];
+  if (can('marketing')) return [['incoming', 'Pengajuan EDC', 'inbox', '', 'Pengajuan'], ['ajukan', 'Ajukan EDC', 'plus', '', 'Ajukan'], ['staging', 'Staging EDC', 'file', '', 'Staging']];
   const m = [['incoming', 'Pengajuan EDC', 'inbox', '', 'Pengajuan'], ['staging', 'Staging EDC', 'file', '', 'Staging'], ['livin', 'Akuisisi Livin’ Food', 'chart', '', 'Livin’'], ['info', 'Info Change', 'swap', '', 'Info']];
   if (can('raja', 'mti')) m.push(['my', 'Master Nama MY', 'id', 'Admin', 'Nama MY']);
   if (can('raja')) m.push(['users', 'Pengguna', 'users', 'Admin', 'Pengguna']);
