@@ -175,6 +175,41 @@ tr.click:hover td{background:#F5FAFD}
 .note{display:flex;gap:10px;align-items:flex-start;background:var(--brand-50);border:1px solid #BFE9F7;padding:12px 14px;border-radius:12px;font-size:13.5px;color:var(--body);margin-bottom:16px}
 .note .ic{color:var(--brand-ink);margin-top:1px}
 a.btn{text-decoration:none}
+.grp{margin-top:20px}
+.grp:first-of-type{margin-top:6px}
+.grp-h{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.grp-h h3{font-size:15.5px}
+.grp-h small{color:var(--muted);font-size:12.5px}
+.grp-n{margin-left:auto;font-size:13px;color:var(--body);background:var(--line-2);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.gbadge{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:12.5px;letter-spacing:.04em;flex:none}
+.gbadge.tbr{background:var(--navy);color:var(--yellow)}
+.gbadge.my{background:var(--brand);color:var(--navy)}
+.infogrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.infogrid div{background:#F7FAFC;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.infogrid span{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.infogrid b{display:block;font-size:13.5px;margin-top:2px}
+.infogrid small{color:var(--muted);font-size:12px}
+.doklist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.dok{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px}
+.dok span{display:flex;align-items:center;gap:8px;font-weight:600}
+.dok small{color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.linkbtn{background:none;border:0;color:var(--brand-ink);font-weight:700;cursor:pointer;padding:0 2px;font-size:13px}
+.slot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px dashed var(--line)}
+.slot:first-child{border-top:0}
+.slot .req{color:var(--bad)}
+.file-ok,.file-new{display:flex;align-items:center;gap:6px;font-size:12.5px;margin-top:4px}
+.file-ok{color:var(--ok)}.file-new{color:var(--brand-ink)}
+.file-ok .ic,.file-new .ic{width:15px;height:15px}
+.filebtn{margin:0;cursor:pointer}
+.idcard{display:flex;align-items:center;gap:16px;background:var(--brand);color:var(--navy);border-radius:var(--radius);padding:16px 20px;margin-bottom:18px;flex-wrap:wrap}
+.idcard span{display:block;font-size:12px;font-weight:600;color:#0B3A52}
+.idcard b{font-size:16px}
+.idcard .grow{flex:1}
+.idcard .sub{color:#0B3A52}
+.tsel{display:flex;flex-direction:column;gap:4px;margin:0;font-size:11.5px}
+.tsel select{min-width:180px}
+th.r,td.r{text-align:right}
+tfoot td{background:#F7FAFC;border-top:1px solid var(--line)}
 .livin-frame{border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:#0B1A3A;height:calc(100vh - 210px);min-height:640px}
 .livin-frame iframe{width:100%;height:100%;border:0;display:block}
 
@@ -224,6 +259,8 @@ a.btn{text-decoration:none}
   .toolbar select{flex:1}
   .toast{left:14px;right:14px;bottom:14px}
   .livin-frame{height:82vh;min-height:560px;border-radius:12px}
+  .infogrid{grid-template-columns:1fr 1fr}
+  .grp-h small{display:none}
 }
 </style>
 </head>
@@ -323,6 +360,7 @@ a.btn{text-decoration:none}
 </svg>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 /* ================= KONFIGURASI ================= */
 const SUPABASE_URL = 'https://tdeofaooumcvzynfyvvv.supabase.co';
@@ -418,7 +456,8 @@ async function boot() {
 
 /* ================= NAVIGASI ================= */
 function menus() {
-  const m = [['incoming', 'Incoming EDC', 'inbox'], ['livin', 'Akuisisi Livin’ Food', 'chart'], ['info', 'Info Change', 'swap']];
+  if (can('marketing')) return [['incoming', 'Pengajuan EDC', 'inbox'], ['staging', 'Staging EDC', 'file']];
+  const m = [['incoming', 'Pengajuan EDC', 'inbox'], ['staging', 'Staging EDC', 'file'], ['livin', 'Akuisisi Livin’ Food', 'chart'], ['info', 'Info Change', 'swap']];
   if (can('raja', 'mti')) m.push(['my', 'Master Nama MY', 'id', 'Admin']);
   if (can('raja')) m.push(['users', 'Pengguna', 'users', 'Admin']);
   return m;
@@ -435,7 +474,7 @@ function go(k) {
   state.menu = k; renderNav();
   $('#crumb').textContent = (menus().find(m => m[0] === k) || [])[1] || '';
   $('#view').innerHTML = '<p class="muted">Memuat…</p>';
-  ({ incoming: viewIncoming, livin: viewLivin, info: viewInfo, my: viewMY, users: viewUsers })[k]();
+  ({ incoming: viewIncoming, staging: viewStaging, livin: viewLivin, info: viewInfo, my: viewMY, users: viewUsers })[k]();
 }
 
 /* ================= MASTER MY ================= */
@@ -468,65 +507,88 @@ function formMY(r) {
   };
 }
 
-/* ================= INCOMING ================= */
+/* ================= INCOMING / PENGAJUAN EDC ================= */
 const pillStatus = s => `<span class="pill ${s === 'Approve' ? 'approve' : s === 'Ditolak' ? 'tolak' : 'proses'}">${esc(s)}</span>`;
+const JENIS_LBL = { perorangan: 'Perorangan', badan: 'Badan Usaha' };
+const DOK_LBL = { formulir: 'Formulir Aplikasi', bds: 'Capture BDS', nib_sku: 'NIB / SKU', bapum: 'Bapum', ktp_pemilik: 'KTP Pemilik', foto_lokasi: 'Foto Lokasi',
+  npwp: 'NPWP Perusahaan', nib: 'NIB', akta: 'Akta Pendirian / Perubahan Terakhir', sk: 'SK Pendirian / Perubahan Terakhir', lainnya: 'Dokumen lainnya',
+  rekomendasi: 'Surat Rekomendasi Cabang' };
+const dokSlots = (jenis, izin) => jenis === 'badan'
+  ? ['formulir', 'npwp', 'bds', 'nib', 'ktp_pemilik', 'foto_lokasi', 'akta', 'sk']
+  : ['formulir', 'bds', izin === 'tidak' ? 'bapum' : 'nib_sku', 'ktp_pemilik', 'foto_lokasi'];
+const FILE_OK = /\.(pdf|jpe?g|png|docx?)$/i;
+const grupOf = r => r.sumber === 'TBR' ? 'TBR' : 'MY';
+
 async function viewIncoming() {
-  const { data, error } = await sb.from('incoming').select('*').order('created_at', { ascending: false }).limit(2000);
+  if (can('marketing')) return viewMyPengajuan();
+  const { data, error } = await sb.from('incoming').select('*').order('created_at', { ascending: false }).limit(3000);
   if (error) return $('#view').innerHTML = `<div class="msg err">${esc(errText(error))}</div>`;
   state.incoming = data;
-  const f = { q: '', status: '', tipe: '', page: 0 };
+  const f = { q: '', status: '', tipe: '', pg: { TBR: 0, MY: 0 } };
   const edit = can('raja', 'mti');
+  const grp = (k, title, desc, colPerson) => `
+  <section class="grp">
+    <div class="grp-h"><span class="gbadge ${k === 'TBR' ? 'tbr' : 'my'}">${k}</span><div><h3>${title}</h3><small>${desc}</small></div><b class="grp-n" id="gN${k}"></b></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Masuk</th><th>${k === 'TBR' ? 'Kode PJ' : 'Seq No'}</th><th>Nama Merchant</th><th>Tipe</th><th>${colPerson}</th><th>EDC</th><th>Dokumen</th><th>Status</th><th>MID</th></tr></thead><tbody id="gB${k}"></tbody></table></div>
+    <div class="pager"><span id="gI${k}"></span><span><button class="btn ghost sm" data-prev="${k}" type="button">‹ Sebelumnya</button><button class="btn ghost sm" data-next="${k}" type="button">Berikutnya ›</button></span></div>
+  </section>`;
   $('#view').innerHTML = `
-  <div class="head"><div><div class="eyebrow">Incoming</div><h2>Pengajuan EDC</h2><div class="desc">Pengajuan dari Outbranch yang sudah di-approve Admin Raja di Dashboard TBR.</div></div>
+  <div class="head"><div><div class="eyebrow">Incoming</div><h2>Pengajuan EDC</h2><div class="desc">Aplikasi EDC dari Outbranch (lewat Dashboard TBR setelah di-approve Admin Raja) dan dari Marketing Yokke.</div></div>
   <div class="actions"><button class="btn ghost" id="incCsv" type="button">${ic('down')}Unduh CSV</button>${edit ? `<button class="btn" id="incAdd" type="button">${ic('plus')}Tambah Incoming</button>` : ''}</div></div>
   <div class="kpis" id="incKpi"></div>
   <div class="grid3" id="incOv"></div>
   <div class="panel">
     <div class="toolbar">
-      <div class="search">${ic('search')}<input id="incQ" placeholder="Cari merchant, MID, kode cabang, Nama MY…" aria-label="Cari"></div>
+      <div class="search">${ic('search')}<input id="incQ" placeholder="Cari merchant, MID, kode cabang, Kode PJ, Nama MY…" aria-label="Cari"></div>
       <select id="incS" aria-label="Filter status"><option value="">Semua status</option><option>Diproses</option><option>Approve</option><option>Ditolak</option></select>
       <select id="incT" aria-label="Filter tipe merchant"><option value="">Semua tipe merchant</option>${TIPE.map(t => `<option>${t}</option>`).join('')}</select>
     </div>
-    <div class="tbl-wrap"><table><thead><tr><th>Masuk</th><th>Kode Cabang</th><th>Seq No</th><th>Nama Merchant</th><th>Tipe</th><th>Nama MY</th><th>EDC</th><th>Dokumen</th><th>Status</th><th>MID</th></tr></thead><tbody id="incBody"></tbody></table></div>
-    <div class="pager"><span id="incInfo"></span><span><button class="btn ghost sm" id="incPrev" type="button">‹ Sebelumnya</button> <button class="btn ghost sm" id="incNext" type="button">Berikutnya ›</button></span></div>
+    ${grp('TBR', 'Aplikasi EDC TBR', 'Dari Outbranch, masuk otomatis setelah di-approve Admin Raja', 'Outbranch')}
+    ${grp('MY', 'Aplikasi EDC MY', 'Diajukan Marketing Yokke', 'Nama MY')}
   </div>`;
   const filtered = () => state.incoming.filter(r => {
     const q = f.q.toLowerCase();
     return (!f.status || r.status === f.status) && (!f.tipe || r.tipe_merchant === f.tipe) &&
-      (!q || [r.nama_merchant, r.mid, r.kode_cabang, r.nama_my, r.sequence_no, r.alamat].some(v => String(v || '').toLowerCase().includes(q)));
+      (!q || [r.nama_merchant, r.mid, r.kode_cabang, r.nama_my, r.sequence_no, r.alamat, r.kode_pj, r.pengaju_nama].some(v => String(v || '').toLowerCase().includes(q)));
   });
+  const drawGroup = (k, rows) => {
+    const per = 15, pages = Math.max(1, Math.ceil(rows.length / per));
+    f.pg[k] = Math.min(f.pg[k], pages - 1);
+    const page = rows.slice(f.pg[k] * per, f.pg[k] * per + per);
+    $('#gN' + k).textContent = `${num(rows.length)} aplikasi`;
+    $('#gB' + k).innerHTML = page.length ? page.map(r => `<tr class="click" data-id="${r.id}">
+      <td class="nw">${fmtTgl(r.tgl_masuk)}<div class="sub">${esc(String(r.jam_masuk || '').slice(0, 5))}</div></td>
+      <td class="nw">${esc(k === 'TBR' ? (r.kode_pj || '–') : (r.sequence_no || '–'))}</td>
+      <td><b>${esc(r.nama_merchant)}</b>${r.jenis ? `<span class="tag">${esc(JENIS_LBL[r.jenis])}</span>` : ''}<div class="sub">${esc(r.alamat || r.jenis_usaha || '')}</div></td>
+      <td>${esc(r.tipe_merchant || '–')}</td>
+      <td>${k === 'TBR' ? `${esc(r.pengaju_nama || '–')}<div class="sub">${esc(r.pengaju_unit || '')}</div>` : `${esc(r.nama_my || '–')}${r.nip ? `<div class="sub">${esc(r.nip)}</div>` : ''}`}</td>
+      <td>${num(r.jumlah_edc)}</td><td class="nw">${esc(r.dokumen)}</td><td>${pillStatus(r.status)}</td><td class="nw">${esc(r.mid || '–')}</td></tr>`).join('')
+      : emptyRow(9, state.incoming.some(r => grupOf(r) === k) ? 'Tidak ada data yang cocok dengan filter.' : (k === 'TBR' ? 'Belum ada aplikasi EDC dari TBR.' : 'Belum ada aplikasi EDC dari Marketing Yokke.'));
+    $('#gI' + k).textContent = rows.length ? `${f.pg[k] * per + 1}–${Math.min(rows.length, f.pg[k] * per + per)} dari ${num(rows.length)}` : '';
+    $(`[data-prev="${k}"]`).disabled = f.pg[k] === 0; $(`[data-next="${k}"]`).disabled = f.pg[k] >= pages - 1;
+    $('#gB' + k).querySelectorAll('tr[data-id]').forEach(tr => tr.onclick = () => formIncoming(state.incoming.find(r => r.id == tr.dataset.id)));
+  };
   const draw = () => {
-    const rows = filtered(), per = 25, pages = Math.max(1, Math.ceil(rows.length / per));
-    f.page = Math.min(f.page, pages - 1);
-    const all = state.incoming;
+    const all = state.incoming, rows = filtered();
     const nP = all.filter(r => r.status === 'Diproses').length, nA = all.filter(r => r.status === 'Approve').length, nT = all.filter(r => r.status === 'Ditolak').length;
     const nTBR = all.filter(r => r.sumber === 'TBR').length;
-    $('#incKpi').innerHTML = kpi('inbox', '', 'Total pengajuan', num(all.length), `${num(nTBR)} dari Dashboard TBR`)
+    $('#incKpi').innerHTML = kpi('inbox', '', 'Total pengajuan', num(all.length), `${num(nTBR)} TBR · ${num(all.length - nTBR)} MY`)
       + kpi('clock', 'warn', 'Diproses', num(nP), 'menunggu MID')
       + kpi('check', 'ok', 'Approve', num(nA), `${num(all.filter(r => r.mid).length)} sudah ada MID`)
       + kpi('edc', 'y', 'Total EDC', num(all.reduce((a, r) => a + (r.jumlah_edc || 0), 0)), 'unit diajukan');
     drawOverview(all, nP, nA, nT);
-    const page = rows.slice(f.page * per, f.page * per + per);
-    $('#incBody').innerHTML = page.length ? page.map(r => `<tr class="click" data-id="${r.id}">
-      <td class="nw">${fmtTgl(r.tgl_masuk)}<div class="sub">${esc(String(r.jam_masuk || '').slice(0, 5))}</div></td>
-      <td class="nw">${esc(r.kode_cabang || '–')}</td><td class="nw">${esc(r.sequence_no || '–')}</td>
-      <td><b>${esc(r.nama_merchant)}</b>${r.sumber === 'TBR' ? '<span class="tag">TBR</span>' : ''}<div class="sub">${esc(r.alamat || '')}</div></td>
-      <td>${esc(r.tipe_merchant)}</td><td>${esc(r.nama_my || '–')}${r.nip ? `<div class="sub">${esc(r.nip)}</div>` : ''}</td><td>${num(r.jumlah_edc)}</td>
-      <td class="nw">${esc(r.dokumen)}</td><td>${pillStatus(r.status)}</td><td class="nw">${esc(r.mid || '–')}</td></tr>`).join('')
-      : emptyRow(10, all.length ? 'Tidak ada data yang cocok dengan filter.' : 'Belum ada pengajuan Incoming.');
-    $('#incInfo').textContent = rows.length ? `${f.page * per + 1}–${Math.min(rows.length, f.page * per + per)} dari ${num(rows.length)}` : '';
-    $('#incPrev').disabled = f.page === 0; $('#incNext').disabled = f.page >= pages - 1;
-    $('#incBody').querySelectorAll('tr[data-id]').forEach(tr => tr.onclick = () => formIncoming(state.incoming.find(r => r.id == tr.dataset.id)));
+    drawGroup('TBR', rows.filter(r => grupOf(r) === 'TBR'));
+    drawGroup('MY', rows.filter(r => grupOf(r) === 'MY'));
   };
-  $('#incQ').oninput = e => { f.q = e.target.value; f.page = 0; draw(); };
-  $('#incS').onchange = e => { f.status = e.target.value; f.page = 0; draw(); };
-  $('#incT').onchange = e => { f.tipe = e.target.value; f.page = 0; draw(); };
-  $('#incPrev').onclick = () => { f.page--; draw(); };
-  $('#incNext').onclick = () => { f.page++; draw(); };
+  $('#incQ').oninput = e => { f.q = e.target.value; f.pg = { TBR: 0, MY: 0 }; draw(); };
+  $('#incS').onchange = e => { f.status = e.target.value; f.pg = { TBR: 0, MY: 0 }; draw(); };
+  $('#incT').onchange = e => { f.tipe = e.target.value; f.pg = { TBR: 0, MY: 0 }; draw(); };
+  $('#view').querySelectorAll('[data-prev]').forEach(b => b.onclick = () => { f.pg[b.dataset.prev]--; draw(); });
+  $('#view').querySelectorAll('[data-next]').forEach(b => b.onclick = () => { f.pg[b.dataset.next]++; draw(); });
   if ($('#incAdd')) $('#incAdd').onclick = () => formIncoming();
-  $('#incCsv').onclick = () => csvDownload('incoming-yokke.csv',
-    ['ADO', 'Kode Cabang', 'Sequence No', 'Refferal/Non', 'Tipe Merchant', 'Nama MY', 'NIP', 'Nama Merchant', 'Alamat', 'Jumlah EDC', 'Tanggal Masuk', 'Jam Masuk', 'Dokumen', 'Tanggal Report', 'Status', 'MID', 'Sumber'],
-    filtered().map(r => [r.ado, r.kode_cabang, r.sequence_no, r.referral, r.tipe_merchant, r.nama_my, r.nip, r.nama_merchant, r.alamat, r.jumlah_edc, r.tgl_masuk, String(r.jam_masuk || '').slice(0, 5), r.dokumen, r.tgl_report, r.status, r.mid, r.sumber]));
+  $('#incCsv').onclick = () => csvDownload('pengajuan-edc-yokke.csv',
+    ['Kelompok', 'Kode PJ', 'ADO', 'Kode Cabang', 'Sequence No', 'Refferal/Non', 'Tipe Merchant', 'Nama MY', 'NIP', 'Outbranch / Pengaju', 'Nama Merchant', 'Jenis', 'No Rekening', 'Jenis Usaha', 'Alamat', 'Jumlah EDC', 'Tanggal Masuk', 'Jam Masuk', 'Dokumen', 'Tanggal Report', 'Status', 'MID'],
+    filtered().map(r => ['Aplikasi EDC ' + grupOf(r), r.kode_pj, r.ado, r.kode_cabang, r.sequence_no, r.referral, r.tipe_merchant, r.nama_my, r.nip, r.pengaju_nama, r.nama_merchant, JENIS_LBL[r.jenis] || '', r.no_rek, r.jenis_usaha, r.alamat, r.jumlah_edc, r.tgl_masuk, String(r.jam_masuk || '').slice(0, 5), r.dokumen, r.tgl_report, r.status, r.mid]));
   draw();
 }
 
@@ -549,14 +611,59 @@ function drawOverview(all, nP, nA, nT) {
     <div class="cols">${days.map(([d, v]) => `<div><b>${v || ''}</b><div class="c ${v ? '' : 'zero'}" style="height:${v ? Math.max(8, v / md * 80) : 3}px"></div><span>${hari(d)}</span></div>`).join('')}</div></div>`;
 }
 
+/* ---- dokumen ---- */
+async function bukaDok(path) {
+  const w = window.open('', '_blank');
+  const { data, error } = await sb.storage.from('dokumen-edc').createSignedUrl(path, 300);
+  if (error || !data) { if (w) w.close(); return toast('Dokumen tidak bisa dibuka: ' + errText(error), true); }
+  if (w) w.location = data.signedUrl; else location.href = data.signedUrl;
+}
+async function uploadDok(incId, kode, file) {
+  const ext = (file.name.split('.').pop() || 'pdf').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'pdf';
+  const path = `${incId}/${kode}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}.${ext}`;
+  const { error } = await sb.storage.from('dokumen-edc').upload(path, file, { contentType: file.type || undefined, upsert: false });
+  if (error) throw error;
+  const { error: e2 } = await sb.from('incoming_dok').insert({ incoming_id: incId, kode, nama_file: file.name.slice(0, 200), path, ukuran: file.size });
+  if (e2) { await sb.storage.from('dokumen-edc').remove([path]); throw e2; }
+}
+async function hapusDok(d) {
+  await sb.storage.from('dokumen-edc').remove([d.path]);
+  const { error } = await sb.from('incoming_dok').delete().eq('id', d.id);
+  if (error) throw error;
+}
+async function renderDokAdmin(r) {
+  const box = $('#dokBox'); if (!box) return;
+  if (r.sumber === 'TBR') {
+    const list = Array.isArray(r.tbr_dok) ? r.tbr_dok : [];
+    box.innerHTML = (list.length ? `<div class="doklist">${list.map(d => `<div class="dok"><span>${ic('file')}${esc(DOK_LBL[d.kode] || d.kode)}</span><small>${esc(d.nama_file || '')}</small></div>`).join('')}</div>` : '<p class="muted">Tidak ada daftar dokumen.</p>')
+      + `<div class="hint">File dokumen tersimpan di Dashboard TBR (${esc(r.kode_pj || 'pengajuan TBR')}).</div>`;
+    return;
+  }
+  const { data, error } = await sb.from('incoming_dok').select('*').eq('incoming_id', r.id).order('kode');
+  if (error) return box.innerHTML = `<p class="muted">${esc(errText(error))}</p>`;
+  box.innerHTML = data.length ? `<div class="doklist">${data.map(d => `<div class="dok"><span>${ic('file')}${esc(DOK_LBL[d.kode] || d.kode)}</span><small>${esc(d.nama_file || '')}</small><button class="linkbtn" type="button" data-path="${esc(d.path)}">Lihat</button></div>`).join('')}</div>` : '<p class="muted">Belum ada dokumen.</p>';
+  box.querySelectorAll('[data-path]').forEach(b => b.onclick = () => bukaDok(b.dataset.path));
+}
+
 function formIncoming(r) {
   const edit = can('raja', 'mti');
   const dis = edit ? '' : 'disabled';
   const myOpts = state.masterMY.filter(m => m.aktif || m.id === r?.my_id);
-  modal(`<div class="mh"><h3>${r ? 'Detail Incoming' : 'Tambah Incoming'}</h3><button class="x" data-close type="button" aria-label="Tutup">${ic('x')}</button></div>
-  ${r?.sumber === 'TBR' ? `<div class="note" style="margin:16px 24px 0">${ic('info')}Pengajuan ini masuk dari Dashboard TBR setelah di-approve Admin Raja.</div>` : ''}
+  const info = r && (r.jenis || r.kode_pj || r.pengaju_nama || r.no_rek || r.jenis_usaha);
+  modal(`<div class="mh"><h3>${r ? (grupOf(r) === 'TBR' ? 'Aplikasi EDC TBR' : 'Aplikasi EDC MY') : 'Tambah Incoming'}</h3><button class="x" data-close type="button" aria-label="Tutup">${ic('x')}</button></div>
+  ${r?.sumber === 'TBR' ? `<div class="note" style="margin:16px 24px 0">${ic('info')}Masuk dari Dashboard TBR setelah di-approve Admin Raja${r.kode_pj ? ` · ${esc(r.kode_pj)}` : ''}.</div>` : ''}
   ${edit && !state.masterMY.length ? `<div class="note" style="margin:16px 24px 0">${ic('info')}Daftar Nama MY masih kosong. Isi dulu di menu Master Nama MY.</div>` : ''}
-  <form id="fInc"><div class="mb"><div class="grid2"><div class="sec full">Data cabang</div>
+  <form id="fInc"><div class="mb"><div class="grid2">
+    ${info ? `<div class="sec full">Data pengajuan</div>
+    <div class="full infogrid">
+      <div><span>Jenis</span><b>${esc(JENIS_LBL[r.jenis] || '–')}</b></div>
+      <div><span>Izin usaha</span><b>${r.jenis === 'perorangan' ? (r.izin === 'tidak' ? 'Tidak ada (Bapum)' : r.izin === 'ada' ? 'Ada (NIB/SKU)' : '–') : '–'}</b></div>
+      <div><span>No. rekening</span><b>${esc(r.no_rek || '–')}</b></div>
+      <div><span>Jenis usaha</span><b>${esc(r.jenis_usaha || '–')}</b></div>
+      <div><span>${r.sumber === 'TBR' ? 'Outbranch' : 'Diajukan oleh'}</span><b>${esc(r.pengaju_nama || '–')}</b><small>${esc(r.pengaju_unit || '')}</small></div>
+      ${r.kode_pj ? `<div><span>Kode PJ</span><b>${esc(r.kode_pj)}</b></div>` : ''}
+    </div>` : ''}
+    <div class="sec full">Data cabang</div>
     <div><label><span class="num">1</span> ADO <span class="lock">Terkunci</span></label><input value="ADO DENPASAR" disabled></div>
     <div><label for="iKode"><span class="num">2</span> Kode Cabang</label><input id="iKode" maxlength="20" value="${esc(r?.kode_cabang)}" ${dis}></div>
     <div><label for="iSeq"><span class="num">3</span> Sequence No</label><input id="iSeq" maxlength="40" value="${esc(r?.sequence_no)}" ${dis}></div>
@@ -569,6 +676,7 @@ function formIncoming(r) {
     <div class="full"><label for="iAlamat"><span class="num">9</span> Alamat</label><textarea id="iAlamat" maxlength="300" ${dis}>${esc(r?.alamat)}</textarea></div>
     <div><label for="iJml"><span class="num">10</span> Jumlah EDC</label><input id="iJml" type="number" min="1" max="500" required value="${esc(r?.jumlah_edc ?? 1)}" ${dis}></div>
     <div><label for="iDok"><span class="num">13</span> Dokumen</label><select id="iDok" ${dis}>${['Belum Lengkap', 'Lengkap'].map(o => `<option ${(r?.dokumen || 'Belum Lengkap') === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div>
+    ${r ? `<div class="sec full">File dokumen</div><div class="full" id="dokBox"><p class="muted">Memuat…</p></div>` : ''}
     <div class="sec full">Waktu &amp; status</div>
     <div><label><span class="num">11</span> Tanggal Masuk Aplikasi <span class="lock">Otomatis</span></label><input value="${r ? fmtTgl(r.tgl_masuk) : 'Terisi saat disimpan'}" disabled></div>
     <div><label><span class="num">12</span> Jam Masuk Aplikasi <span class="lock">Otomatis</span></label><input value="${r ? esc(String(r.jam_masuk).slice(0, 5)) + ' WITA' : 'Terisi saat disimpan'}" disabled></div>
@@ -580,11 +688,14 @@ function formIncoming(r) {
   </div>
   </div><div class="mf">${r && can('raja') ? '<button class="btn danger" type="button" id="iDel">Hapus</button>' : ''}
   <div class="r"><button class="btn ghost" type="button" data-close>${edit ? 'Batal' : 'Tutup'}</button>${edit ? '<button class="btn" type="submit">Simpan</button>' : ''}</div></div></form>`);
+  if (r) renderDokAdmin(r);
   const syncMid = () => { const ok = edit && $('#iStatus').value === 'Approve'; $('#iMid').disabled = !ok; $('#midLock').textContent = ok ? 'Bisa diedit' : 'Terbuka setelah Approve'; $('#midLock').classList.toggle('open', ok); };
   $('#iStatus').onchange = syncMid; syncMid();
   $('#iMY').onchange = () => { const m = state.masterMY.find(x => x.id == $('#iMY').value); $('#iNip').value = m ? m.nip : ''; };
   if ($('#iDel')) $('#iDel').onclick = async () => {
-    if (!confirm('Hapus pengajuan ini? Data tidak bisa dikembalikan.')) return;
+    if (!confirm('Hapus pengajuan ini beserta dokumennya? Data tidak bisa dikembalikan.')) return;
+    const { data: docs } = await sb.from('incoming_dok').select('path').eq('incoming_id', r.id);
+    if (docs && docs.length) await sb.storage.from('dokumen-edc').remove(docs.map(d => d.path));
     const { error } = await sb.from('incoming').delete().eq('id', r.id);
     if (error) return toast(errText(error), true);
     closeModal(); toast('Dihapus'); viewIncoming();
@@ -594,7 +705,7 @@ function formIncoming(r) {
     const status = $('#iStatus').value;
     const v = {
       kode_cabang: $('#iKode').value.trim() || null, sequence_no: $('#iSeq').value.trim() || null,
-      referral: $('#iRef').value || null, tipe_merchant: $('#iTipe').value,
+      referral: $('#iRef').value || null, tipe_merchant: $('#iTipe').value || null,
       my_id: $('#iMY').value ? Number($('#iMY').value) : null, nama_merchant: $('#iNama').value.trim(),
       alamat: $('#iAlamat').value.trim() || null, jumlah_edc: Number($('#iJml').value),
       dokumen: $('#iDok').value, status, catatan: $('#iCat').value.trim() || null
@@ -605,6 +716,116 @@ function formIncoming(r) {
     const { error } = r ? await sb.from('incoming').update(v).eq('id', r.id) : await sb.from('incoming').insert(v);
     if (error) return toast(errText(error), true);
     closeModal(); toast('Tersimpan'); viewIncoming();
+  };
+}
+
+/* ================= MARKETING YOKKE: PENGAJUAN EDC SAYA ================= */
+async function viewMyPengajuan() {
+  const { data, error } = await sb.from('incoming').select('*, incoming_dok(id,kode,nama_file,path,ukuran)').order('created_at', { ascending: false }).limit(1000);
+  if (error) return $('#view').innerHTML = `<div class="msg err">${esc(errText(error))}</div>`;
+  state.incoming = data;
+  const my = state.masterMY.find(m => m.id === state.profile.my_id);
+  const all = data;
+  $('#view').innerHTML = `
+  <div class="head"><div><div class="eyebrow">Marketing Yokke</div><h2>Pengajuan EDC</h2><div class="desc">Ajukan EDC untuk merchant. Semua pengajuan masuk ke Dashboard Yokke sebagai Aplikasi EDC MY.</div></div>
+  <div class="actions"><button class="btn" id="myAdd" type="button">${ic('plus')}Ajukan EDC</button></div></div>
+  <div class="idcard">${my ? `<div class="avatar">${esc(initials(my.nama))}</div><div><span>Nama MY</span><b>${esc(my.nama)}</b></div><div><span>NIP</span><b>${esc(my.nip)}</b></div><div class="grow"></div><span class="pill aktif">Tertaut</span>`
+    : `${ic('info')}<div><b>Akunmu belum ditautkan ke Nama MY dan NIP.</b><div class="sub">Minta Admin Raja menautkannya di menu Pengguna supaya Nama MY dan NIP terisi otomatis di setiap pengajuan.</div></div>`}</div>
+  <div class="kpis">${kpi('inbox', '', 'Total pengajuan', num(all.length)) + kpi('clock', 'warn', 'Diproses', num(all.filter(r => r.status === 'Diproses').length)) + kpi('check', 'ok', 'Approve', num(all.filter(r => r.status === 'Approve').length), `${num(all.filter(r => r.mid).length)} sudah ada MID`) + kpi('x', '', 'Ditolak', num(all.filter(r => r.status === 'Ditolak').length))}</div>
+  <div class="panel"><div class="ptitle"><h3>Riwayat pengajuan</h3><small>klik baris untuk melihat atau melengkapi</small></div>
+  <div class="tbl-wrap"><table><thead><tr><th>Masuk</th><th>Nama Merchant</th><th>Jenis</th><th>Tipe</th><th>EDC</th><th>Dokumen</th><th>Status</th><th>MID</th></tr></thead><tbody>
+  ${all.length ? all.map(r => { const need = dokSlots(r.jenis, r.izin); const have = need.filter(k => (r.incoming_dok || []).some(d => d.kode === k)).length;
+    return `<tr class="click" data-id="${r.id}"><td class="nw">${fmtTgl(r.tgl_masuk)}<div class="sub">${esc(String(r.jam_masuk || '').slice(0, 5))}</div></td>
+    <td><b>${esc(r.nama_merchant)}</b><div class="sub">${esc(r.alamat || '')}</div></td><td>${esc(JENIS_LBL[r.jenis] || '–')}</td><td>${esc(r.tipe_merchant || '–')}</td><td>${num(r.jumlah_edc)}</td>
+    <td class="nw">${have}/${need.length}${have < need.length ? ' <span class="pill proses">Kurang</span>' : ''}</td><td>${pillStatus(r.status)}</td><td class="nw">${esc(r.mid || '–')}</td></tr>`; }).join('')
+    : emptyRow(8, 'Belum ada pengajuan. Klik "Ajukan EDC" untuk mulai.')}
+  </tbody></table></div></div>`;
+  $('#myAdd').onclick = () => formPengajuanMY();
+  $('#view').querySelectorAll('tr[data-id]').forEach(tr => tr.onclick = () => formPengajuanMY(all.find(r => r.id == tr.dataset.id)));
+}
+
+function formPengajuanMY(r) {
+  const edit = !r || r.status === 'Diproses';
+  const dis = edit ? '' : 'disabled';
+  const my = state.masterMY.find(m => m.id === (r ? r.my_id : state.profile.my_id));
+  const docs = r ? (r.incoming_dok || []) : [];
+  const picked = {};
+  modal(`<div class="mh"><h3>${r ? 'Pengajuan EDC' : 'Ajukan EDC'}</h3><button class="x" data-close type="button" aria-label="Tutup">${ic('x')}</button></div>
+  ${r ? `<div class="note" style="margin:16px 24px 0">${ic('info')}<div>Status: ${pillStatus(r.status)}${r.mid ? ` · MID <b>${esc(r.mid)}</b>` : ''}${edit ? ' · Data dan dokumen masih bisa dilengkapi selama status Diproses.' : ''}</div></div>` : ''}
+  <form id="fMY2"><div class="mb"><div class="grid2">
+    <div class="sec full">Marketing Yokke</div>
+    <div><label>Nama MY <span class="lock">Otomatis</span></label><input value="${esc(my?.nama || 'Belum ditautkan')}" disabled></div>
+    <div><label>NIP <span class="lock">Otomatis</span></label><input value="${esc(my?.nip || '–')}" disabled></div>
+    <div class="sec full">Data merchant</div>
+    <div><label for="pJenis">Jenis merchant</label><select id="pJenis" required ${dis}>${Object.entries(JENIS_LBL).map(([k, t]) => `<option value="${k}" ${(r?.jenis || 'perorangan') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+    <div id="pIzinWrap"><label for="pIzin">Izin usaha</label><select id="pIzin" ${dis}><option value="ada" ${r?.izin !== 'tidak' ? 'selected' : ''}>Ada (NIB / SKU)</option><option value="tidak" ${r?.izin === 'tidak' ? 'selected' : ''}>Tidak ada (Bapum)</option></select></div>
+    <div><label for="pNama">Nama merchant</label><input id="pNama" required maxlength="120" value="${esc(r?.nama_merchant)}" ${dis}></div>
+    <div><label for="pUsaha">Jenis usaha</label><input id="pUsaha" maxlength="160" placeholder="contoh: Kuliner, Retail" value="${esc(r?.jenis_usaha)}" ${dis}></div>
+    <div><label for="pTipe">Tipe merchant</label><select id="pTipe" required ${dis}><option value="">Pilih</option>${TIPE.map(o => `<option ${r?.tipe_merchant === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div>
+    <div><label for="pRek">No. rekening merchant</label><input id="pRek" inputmode="numeric" maxlength="20" placeholder="angka saja" value="${esc(r?.no_rek)}" ${dis}></div>
+    <div class="full"><label for="pAlamat">Alamat</label><textarea id="pAlamat" required maxlength="300" ${dis}>${esc(r?.alamat)}</textarea></div>
+    <div><label for="pCabang">Kode cabang</label><input id="pCabang" maxlength="20" value="${esc(r?.kode_cabang)}" ${dis}></div>
+    <div><label for="pRef">Refferal / Non</label><select id="pRef" ${dis}><option value="">Pilih</option>${['Refferal', 'Non Refferal'].map(o => `<option ${r?.referral === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div>
+    <div><label for="pJml">Jumlah EDC</label><input id="pJml" type="number" min="1" max="500" required value="${esc(r?.jumlah_edc ?? 1)}" ${dis}></div>
+    <div><label for="pSeq">Sequence No</label><input id="pSeq" maxlength="40" value="${esc(r?.sequence_no)}" ${dis}></div>
+    <div class="sec full">Dokumen persyaratan</div>
+    <div class="full"><div class="hint" style="margin:0 0 6px">PDF, JPG, PNG, atau Word, maksimal 10 MB per file.</div><div id="pSlots"></div></div>
+    <div class="full"><label for="pCat">Catatan</label><textarea id="pCat" maxlength="500" ${dis}>${esc(r?.catatan)}</textarea></div>
+  </div></div>
+  <div class="mf">${r && edit ? '<button class="btn danger" type="button" id="pDel">Batalkan pengajuan</button>' : ''}
+  <div class="r"><button class="btn ghost" type="button" data-close>${edit ? 'Batal' : 'Tutup'}</button>${edit ? `<button class="btn" type="submit" id="pSubmit">${r ? 'Simpan' : 'Kirim pengajuan'}</button>` : ''}</div></div></form>`);
+  const drawSlots = () => {
+    const jenis = $('#pJenis').value, izin = $('#pIzin').value;
+    $('#pIzinWrap').classList.toggle('hidden', jenis !== 'perorangan');
+    const slots = [...dokSlots(jenis, izin), 'lainnya'];
+    $('#pSlots').innerHTML = slots.map(k => {
+      const ada = docs.filter(d => d.kode === k);
+      return `<div class="slot"><div><b>${esc(DOK_LBL[k])}</b>${k === 'lainnya' ? ' <span class="muted">(opsional)</span>' : ' <span class="req">*</span>'}
+        ${ada.length ? ada.map(d => `<div class="file-ok">${ic('check')}<span>${esc(d.nama_file || 'dokumen')}</span><button class="linkbtn" type="button" data-path="${esc(d.path)}">Lihat</button></div>`).join('') : (picked[k] ? '' : '<div class="sub">Belum ada file</div>')}
+        ${picked[k] ? `<div class="file-new">${ic('up')}<span>${esc(picked[k].name)}</span></div>` : ''}</div>
+        ${edit ? `<label class="btn ghost sm filebtn">${ada.length || picked[k] ? 'Ganti' : 'Pilih file'}<input type="file" data-k="${k}" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="hidden"></label>` : ''}</div>`;
+    }).join('');
+    $('#pSlots').querySelectorAll('[data-path]').forEach(b => b.onclick = () => bukaDok(b.dataset.path));
+    $('#pSlots').querySelectorAll('input[type=file]').forEach(inp => inp.onchange = () => {
+      const file = inp.files[0]; if (!file) return;
+      if (!FILE_OK.test(file.name)) return toast('Format file harus PDF, JPG, PNG, atau Word.', true);
+      if (file.size > 10 * 1024 * 1024) return toast('Ukuran file maksimal 10 MB.', true);
+      picked[inp.dataset.k] = file; drawSlots();
+    });
+  };
+  $('#pJenis').onchange = drawSlots; $('#pIzin').onchange = drawSlots; drawSlots();
+  if ($('#pDel')) $('#pDel').onclick = async () => {
+    if (!confirm('Batalkan dan hapus pengajuan ini beserta dokumennya?')) return;
+    if (docs.length) await sb.storage.from('dokumen-edc').remove(docs.map(d => d.path));
+    const { error } = await sb.from('incoming').delete().eq('id', r.id);
+    if (error) return toast(errText(error), true);
+    closeModal(); toast('Pengajuan dibatalkan'); viewIncoming();
+  };
+  $('#fMY2').onsubmit = async e => {
+    e.preventDefault(); if (!edit) return;
+    const jenis = $('#pJenis').value, izin = jenis === 'perorangan' ? $('#pIzin').value : null;
+    const rek = $('#pRek').value.replace(/\D/g, '');
+    if (rek && (rek.length < 6 || rek.length > 20)) return toast('No. rekening harus 6–20 angka.', true);
+    const wajib = dokSlots(jenis, izin);
+    const kurang = wajib.filter(k => !picked[k] && !docs.some(d => d.kode === k));
+    if (kurang.length) return toast('Dokumen belum lengkap: ' + kurang.map(k => DOK_LBL[k]).join(', '), true);
+    const v = { jenis, izin, nama_merchant: $('#pNama').value.trim(), jenis_usaha: $('#pUsaha').value.trim() || null, tipe_merchant: $('#pTipe').value,
+      no_rek: rek || null, alamat: $('#pAlamat').value.trim(), kode_cabang: $('#pCabang').value.trim() || null, referral: $('#pRef').value || null,
+      jumlah_edc: Number($('#pJml').value), sequence_no: $('#pSeq').value.trim() || null, catatan: $('#pCat').value.trim() || null, dokumen: 'Lengkap' };
+    const btn = $('#pSubmit'); btn.disabled = true; btn.textContent = 'Mengirim…';
+    let id = r?.id;
+    if (r) { const { error } = await sb.from('incoming').update(v).eq('id', r.id); if (error) { btn.disabled = false; btn.textContent = 'Simpan'; return toast(errText(error), true); } }
+    else { const { data, error } = await sb.from('incoming').insert(v).select('id').single(); if (error) { btn.disabled = false; btn.textContent = 'Kirim pengajuan'; return toast(errText(error), true); } id = data.id; }
+    const gagal = [];
+    for (const [k, file] of Object.entries(picked)) {
+      try {
+        const lama = docs.filter(d => d.kode === k);
+        await uploadDok(id, k, file);
+        for (const d of lama) await hapusDok(d);
+      } catch (err) { gagal.push(DOK_LBL[k]); }
+    }
+    if (gagal.length) { await sb.from('incoming').update({ dokumen: 'Belum Lengkap' }).eq('id', id); closeModal(); viewIncoming(); return toast('Pengajuan tersimpan, tapi dokumen gagal diupload: ' + gagal.join(', ') + '. Buka lagi pengajuannya untuk mengulang.', true); }
+    closeModal(); toast(r ? 'Pengajuan diperbarui' : 'Pengajuan EDC terkirim ke Dashboard Yokke'); viewIncoming();
   };
 }
 
@@ -677,21 +898,133 @@ function viewLivin() {
   <div class="livin-frame"><iframe src="${LIVIN_URL}" title="Dashboard Monitoring Akuisisi Livin’ Food" loading="lazy"></iframe></div>`;
 }
 
+/* ================= STAGING EDC (EXCEL MERCHANT APPLICATION) ================= */
+async function bacaExcel(file) {
+  if (file.size > 15 * 1024 * 1024) throw new Error('File terlalu besar (maks 15 MB).');
+  const wb = XLSX.read(await file.arrayBuffer(), { cellDates: true });
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null, raw: true });
+  const hi = aoa.findIndex(r => r.filter(c => c !== null && c !== '').length >= 2);
+  if (hi < 0) throw new Error('Tidak menemukan baris judul kolom di sheet pertama.');
+  const headers = aoa[hi].map((h, i) => (h === null || h === '' ? `Kolom ${i + 1}` : String(h).trim()));
+  const rows = aoa.slice(hi + 1).filter(r => r.some(c => c !== null && c !== '')).map(r => headers.map((_, i) => { const c = r[i]; return c instanceof Date ? c.toISOString().slice(0, 10) : c; }));
+  if (!rows.length) throw new Error('Sheet tidak berisi data.');
+  return { headers, rows };
+}
+
+async function viewStaging() {
+  const { data, error } = await sb.from('staging_upload').select('*').order('uploaded_at', { ascending: false }).limit(1);
+  if (error) return $('#view').innerHTML = `<div class="msg err">${esc(errText(error))}</div>`;
+  const up = data[0];
+  const head = `<div class="head"><div><div class="eyebrow">Staging EDC</div><h2>Staging Merchant Application</h2>
+    <div class="desc">Upload Excel Merchant Application, lalu lihat rekapnya per Nama dan NIP.${up ? ` Update terakhir: <b style="color:var(--text)">${fmtWaktu(up.uploaded_at)}</b> · ${esc(up.nama_file || '')} · oleh ${esc(up.uploaded_by_nama || '–')}` : ''}</div></div>
+    <div class="actions">${up ? `<button class="btn ghost" id="stCsv" type="button">${ic('down')}Unduh rekap</button>` : ''}<input type="file" id="stFile" accept=".xlsx,.xls,.csv" class="hidden"><button class="btn yellow" id="stUp" type="button">${ic('up')}Upload Excel</button></div></div>`;
+  const bind = () => {
+    $('#stUp').onclick = () => $('#stFile').click();
+    $('#stFile').onchange = async e => {
+      const file = e.target.files[0]; if (!file) return;
+      $('#stUp').disabled = true; $('#stUp').textContent = 'Mengupload…';
+      try {
+        const { headers, rows } = await bacaExcel(file);
+        const { error } = await sb.from('staging_upload').insert({ nama_file: file.name.slice(0, 200), headers, rows, jumlah_baris: rows.length, uploaded_by_nama: state.profile.nama });
+        if (error) throw error;
+        toast(`Berhasil: ${num(rows.length)} baris data`); viewStaging();
+      } catch (err) { toast('Gagal upload: ' + errText(err), true); $('#stUp').disabled = false; $('#stUp').innerHTML = `${ic('up')}Upload Excel`; }
+    };
+  };
+  if (!up) { $('#view').innerHTML = head + `<div class="panel empty">${ic('file')}<div>Belum ada data staging. Upload file Excel Merchant Application untuk melihat rekap per Nama dan NIP.</div></div>`; return bind(); }
+  const H = up.headers, R = up.rows;
+  const cari = (re, not) => H.find(h => re.test(h) && !(not && not.test(h)));
+  const s = {
+    nama: cari(/nama\s*(my|marketing|sales|pemasar|ao|am|rm|petugas|pegawai)/i) || cari(/(marketing|sales|petugas|referral|referal)/i, /nip|id|kode/i) || cari(/nama/i, /merchant|toko|usaha|outlet|pemilik|nasabah/i) || '',
+    nip: cari(/\bnip\b|npp|nik\s*peg|no\.?\s*pegawai/i) || '',
+    pecah: cari(/status|approval/i) || '', q: '', page: 0, raw: '', rpage: 0
+  };
+  const opt = (sel, kosong) => `<option value="">${kosong}</option>` + H.map(h => `<option ${h === sel ? 'selected' : ''}>${esc(h)}</option>`).join('');
+  $('#view').innerHTML = head + `
+  <div class="kpis" id="stKpi"></div>
+  <div class="panel">
+    <div class="ptitle"><h3>Rekap per Nama dan NIP</h3><small>atur kolomnya bila tebakan otomatis kurang tepat</small></div>
+    <div class="toolbar">
+      <label class="tsel">Kolom Nama<select id="stNama">${opt(s.nama, 'Pilih kolom Nama')}</select></label>
+      <label class="tsel">Kolom NIP<select id="stNip">${opt(s.nip, 'Pilih kolom NIP')}</select></label>
+      <label class="tsel">Pecah per kolom<select id="stPecah">${opt(s.pecah, 'Tidak dipecah')}</select></label>
+      <div class="search">${ic('search')}<input id="stQ" placeholder="Cari nama atau NIP…" aria-label="Cari rekap"></div>
+    </div>
+    <div class="tbl-wrap"><table id="stPivot"></table></div>
+  </div>
+  <div class="panel"><div class="ptitle"><h3>Data staging</h3><small>${num(R.length)} baris dari Excel</small></div>
+    <div class="toolbar"><div class="search">${ic('search')}<input id="stRaw" placeholder="Cari di semua kolom…" aria-label="Cari data"></div></div>
+    <div class="tbl-wrap" style="max-height:520px"><table><thead><tr>${H.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody id="stBody"></tbody></table></div>
+    <div class="pager"><span id="stInfo"></span><span><button class="btn ghost sm" id="stPrev" type="button">‹ Sebelumnya</button><button class="btn ghost sm" id="stNext" type="button">Berikutnya ›</button></span></div>
+  </div>`;
+  let pivot = { cols: [], rows: [] };
+  const hitung = () => {
+    const ni = H.indexOf(s.nama), pi = H.indexOf(s.nip), ci = H.indexOf(s.pecah);
+    const vals = ci >= 0 ? [...new Set(R.map(r => r[ci] ?? '(kosong)'))].map(String) : [];
+    const cnt = {}; vals.forEach(v => cnt[v] = R.filter(r => String(r[ci] ?? '(kosong)') === v).length);
+    const cols = vals.sort((a, b) => cnt[b] - cnt[a]).slice(0, 8);
+    const map = new Map();
+    R.forEach(r => {
+      const nama = ni >= 0 ? String(r[ni] ?? '').trim() || '(tanpa nama)' : 'Semua';
+      const nip = pi >= 0 ? String(r[pi] ?? '').trim() : '';
+      const key = nama + '|' + nip;
+      if (!map.has(key)) map.set(key, { nama, nip, total: 0, by: {} });
+      const o = map.get(key); o.total++;
+      if (ci >= 0) { const v = String(r[ci] ?? '(kosong)'); const kk = cols.includes(v) ? v : 'Lainnya'; o.by[kk] = (o.by[kk] || 0) + 1; }
+    });
+    const lain = ci >= 0 && vals.length > cols.length;
+    pivot = { cols: lain ? [...cols, 'Lainnya'] : cols, rows: [...map.values()].sort((a, b) => b.total - a.total) };
+  };
+  const drawPivot = () => {
+    const q = s.q.toLowerCase();
+    const rows = pivot.rows.filter(o => !q || o.nama.toLowerCase().includes(q) || o.nip.toLowerCase().includes(q));
+    const tot = c => rows.reduce((a, o) => a + (c ? (o.by[c] || 0) : o.total), 0);
+    $('#stPivot').innerHTML = `<thead><tr><th>#</th><th>Nama</th><th>NIP</th>${pivot.cols.map(c => `<th class="r">${esc(c)}</th>`).join('')}<th class="r">Total</th></tr></thead><tbody>
+      ${rows.length ? rows.map((o, i) => `<tr><td class="muted">${i + 1}</td><td><b>${esc(o.nama)}</b></td><td class="nw">${esc(o.nip || '–')}</td>${pivot.cols.map(c => `<td class="r">${o.by[c] ? num(o.by[c]) : '<span class="muted">–</span>'}</td>`).join('')}<td class="r"><b>${num(o.total)}</b></td></tr>`).join('') : emptyRow(4 + pivot.cols.length, 'Tidak ada data yang cocok.')}
+      </tbody>${rows.length ? `<tfoot><tr><td></td><td><b>Total</b></td><td></td>${pivot.cols.map(c => `<td class="r"><b>${num(tot(c))}</b></td>`).join('')}<td class="r"><b>${num(tot())}</b></td></tr></tfoot>` : ''}`;
+    $('#stKpi').innerHTML = kpi('file', '', 'Total aplikasi', num(R.length)) + kpi('users', 'ok', 'Jumlah Nama', num(pivot.rows.length)) +
+      kpi('chart', 'warn', 'Rata-rata per Nama', (pivot.rows.length ? (R.length / pivot.rows.length) : 0).toLocaleString('id-ID', { maximumFractionDigits: 1 })) +
+      kpi('check', 'y', 'Terbanyak', esc(pivot.rows[0]?.nama ?? '–'), pivot.rows[0] ? num(pivot.rows[0].total) + ' aplikasi' : '');
+  };
+  const drawRaw = () => {
+    const q = s.raw.toLowerCase();
+    const rows = q ? R.filter(r => r.some(c => String(c ?? '').toLowerCase().includes(q))) : R;
+    const per = 50, pages = Math.max(1, Math.ceil(rows.length / per)); s.rpage = Math.min(s.rpage, pages - 1);
+    $('#stBody').innerHTML = rows.slice(s.rpage * per, s.rpage * per + per).map(r => `<tr>${H.map((h, i) => `<td>${esc(r[i] ?? '')}</td>`).join('')}</tr>`).join('') || emptyRow(H.length, 'Tidak ada data yang cocok.');
+    $('#stInfo').textContent = rows.length ? `${s.rpage * per + 1}–${Math.min(rows.length, s.rpage * per + per)} dari ${num(rows.length)}` : '';
+    $('#stPrev').disabled = s.rpage === 0; $('#stNext').disabled = s.rpage >= pages - 1;
+  };
+  $('#stNama').onchange = e => { s.nama = e.target.value; hitung(); drawPivot(); };
+  $('#stNip').onchange = e => { s.nip = e.target.value; hitung(); drawPivot(); };
+  $('#stPecah').onchange = e => { s.pecah = e.target.value; hitung(); drawPivot(); };
+  $('#stQ').oninput = e => { s.q = e.target.value; drawPivot(); };
+  $('#stRaw').oninput = e => { s.raw = e.target.value; s.rpage = 0; drawRaw(); };
+  $('#stPrev').onclick = () => { s.rpage--; drawRaw(); };
+  $('#stNext').onclick = () => { s.rpage++; drawRaw(); };
+  $('#stCsv').onclick = () => csvDownload('rekap-staging-nama-nip.csv', ['Nama', 'NIP', ...pivot.cols, 'Total'], pivot.rows.map(o => [o.nama, o.nip, ...pivot.cols.map(c => o.by[c] || 0), o.total]));
+  bind(); hitung(); drawPivot(); drawRaw();
+}
+
 /* ================= PENGGUNA (ADMIN RAJA) ================= */
 async function viewUsers() {
   const { data, error } = await sb.from('profiles').select('*').order('created_at', { ascending: false });
   if (error) return $('#view').innerHTML = `<div class="msg err">${esc(errText(error))}</div>`;
-  $('#view').innerHTML = `<div class="head"><div><div class="eyebrow">Khusus Admin Raja</div><h2>Pengguna</h2><div class="desc">Akun baru berstatus Menunggu. Pilih role lalu aktifkan supaya pengguna bisa masuk.</div></div></div>
-  <div class="panel"><div class="tbl-wrap"><table><thead><tr><th>Nama</th><th>Username</th><th>Jabatan / Unit</th><th>Daftar</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>
+  await loadMasterMY();
+  $('#view').innerHTML = `<div class="head"><div><div class="eyebrow">Khusus Admin Raja</div><h2>Pengguna</h2><div class="desc">Akun baru berstatus Menunggu. Pilih role lalu aktifkan. Untuk Marketing Yokke, tautkan juga ke Nama MY supaya Nama dan NIP terisi otomatis di pengajuannya.</div></div></div>
+  <div class="panel"><div class="tbl-wrap"><table><thead><tr><th>Nama</th><th>Username</th><th>Jabatan / Unit</th><th>Daftar</th><th>Role</th><th>Nama MY (Marketing)</th><th>Status</th><th></th></tr></thead><tbody>
   ${data.map(u => `<tr data-id="${u.id}"><td><div style="display:flex;gap:10px;align-items:center"><div class="avatar" style="width:32px;height:32px;font-size:12px">${esc(initials(u.nama))}</div><b>${esc(u.nama)}</b></div></td><td>${esc(u.username)}</td><td>${esc(u.jabatan || '–')}<div class="sub">${esc(u.unit_kerja || '')}</div></td><td>${fmtTgl(u.created_at.slice(0, 10))}</td>
   <td><select class="uRole" aria-label="Role" ${u.id === state.profile.id ? 'disabled' : ''}><option value="">Pilih role</option>${Object.entries(ROLE_LABEL).map(([k, t]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${t}</option>`).join('')}</select></td>
+  <td><select class="uMy" aria-label="Nama MY"><option value="">Tidak ditautkan</option>${state.masterMY.map(m => `<option value="${m.id}" ${u.my_id === m.id ? 'selected' : ''}>${esc(m.nama)} · ${esc(m.nip)}</option>`).join('')}</select></td>
   <td><select class="uStatus" aria-label="Status" ${u.id === state.profile.id ? 'disabled' : ''}>${['menunggu', 'aktif', 'nonaktif'].map(s => `<option value="${s}" ${u.status === s ? 'selected' : ''}>${s[0].toUpperCase() + s.slice(1)}</option>`).join('')}</select></td>
   <td>${u.id === state.profile.id ? '<span class="muted">Akunmu</span>' : '<button class="btn sm uSave" type="button">Simpan</button>'}</td></tr>`).join('')}
   </tbody></table></div></div>`;
   $('#view').querySelectorAll('.uSave').forEach(b => b.onclick = async () => {
     const tr = b.closest('tr'); const role = tr.querySelector('.uRole').value || null; const status = tr.querySelector('.uStatus').value;
+    const my_id = tr.querySelector('.uMy').value ? Number(tr.querySelector('.uMy').value) : null;
     if (status === 'aktif' && !role) return toast('Pilih role dulu sebelum mengaktifkan.', true);
-    const { error } = await sb.from('profiles').update({ role, status }).eq('id', tr.dataset.id);
+    if (role === 'marketing' && status === 'aktif' && !my_id && !confirm('Akun Marketing ini belum ditautkan ke Nama MY. Tetap simpan?')) return;
+    const { error } = await sb.from('profiles').update({ role, status, my_id }).eq('id', tr.dataset.id);
     if (error) return toast(errText(error), true);
     toast('Pengguna diperbarui'); renderNav();
   });
