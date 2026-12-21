@@ -210,6 +210,18 @@ a.btn{text-decoration:none}
 .tsel{display:flex;flex-direction:column;gap:4px;margin:0;font-size:11.5px}
 .tsel select{min-width:180px}
 th.r,td.r{text-align:right}
+.ma{margin-bottom:18px}
+.ma-h{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.ma-h h3{font-size:17px;margin-top:2px}
+.ma-h small{color:var(--muted);font-size:12.5px}
+.ma-n{font-size:40px;font-weight:800;color:var(--navy);line-height:1;text-align:right}
+.ma-n span{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:4px}
+.ma-by{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+.ma-by div{background:#F7FAFC;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:110px}
+.ma-by span{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.ma-by b{font-size:18px}
+tr.saya td{background:#E6F7FC}
+tr.saya td b{color:var(--brand-ink)}
 tfoot td{background:#F7FAFC;border-top:1px solid var(--line)}
 .livin-frame{border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:#0B1A3A;height:calc(100vh - 210px);min-height:640px}
 .livin-frame iframe{width:100%;height:100%;border:0;display:block}
@@ -821,16 +833,24 @@ function formIncoming(r) {
 
 /* ================= MARKETING YOKKE: PENGAJUAN EDC SAYA ================= */
 async function viewMyPengajuan() {
-  const { data, error } = await sb.from('incoming').select('*, incoming_dok(id,kode,nama_file,path,ukuran)').order('created_at', { ascending: false }).limit(1000);
+  const [{ data, error }, stg] = await Promise.all([
+    sb.from('incoming').select('*, incoming_dok(id,kode,nama_file,path,ukuran)').order('created_at', { ascending: false }).limit(1000),
+    sb.from('staging_upload').select('*').order('uploaded_at', { ascending: false }).limit(1)]);
   if (error) return $('#view').innerHTML = `<div class="msg err">${esc(errText(error))}</div>`;
   state.incoming = data;
   const my = state.masterMY.find(m => m.id === state.profile.my_id);
+  const ma = aplikasiSaya(stg.data && stg.data[0], my);
   const all = data;
   $('#view').innerHTML = `
   <div class="head"><div><div class="eyebrow">Marketing Yokke</div><h2>Pengajuan EDC</h2><div class="desc">Ajukan EDC untuk merchant. Semua pengajuan masuk ke Dashboard Yokke sebagai Aplikasi EDC MY.</div></div>
   <div class="actions"><button class="btn" id="myAdd" type="button">${ic('plus')}Ajukan EDC</button></div></div>
   <div class="idcard">${my ? `<div class="avatar">${esc(initials(my.nama))}</div><div><span>Nama MY</span><b>${esc(my.nama)}</b></div><div><span>NIP</span><b>${esc(my.nip)}</b></div><div class="grow"></div><span class="pill aktif">Tertaut</span>`
     : `${ic('info')}<div><b>Akunmu belum ditautkan ke Nama MY dan NIP.</b><div class="sub">Minta Admin Raja menautkannya di menu Pengguna supaya Nama MY dan NIP terisi otomatis di setiap pengajuan.</div></div>`}</div>
+  ${my ? `<div class="panel ma"><div class="ma-h"><div><div class="eyebrow">Merchant Application</div><h3>Aplikasi atas nama kamu</h3>
+    <small>${ma ? `Tarikan ${esc(ma.up.nama_file || '')} · update ${fmtWaktu(ma.up.uploaded_at)}` : 'Belum ada tarikan Merchant Application dari Admin Raja.'}</small></div>
+    <div class="ma-n">${ma ? num(ma.total) : '–'}<span>aplikasi</span></div></div>
+    ${ma && ma.by.length ? `<div class="ma-by">${ma.by.slice(0, 8).map(([k, v]) => `<div><span>${esc(k)}</span><b>${num(v)}</b></div>`).join('')}</div>` : ''}
+    ${ma ? `<button class="linkbtn" type="button" id="maLihat">Lihat rekap Staging EDC ›</button>` : ''}</div>` : ''}
   <div class="kpis">${kpi('inbox', '', 'Total pengajuan', num(all.length)) + kpi('clock', 'warn', 'Diproses', num(all.filter(r => r.status === 'Diproses').length)) + kpi('check', 'ok', 'Approve', num(all.filter(r => r.status === 'Approve').length), `${num(all.filter(r => r.mid).length)} sudah ada MID`) + kpi('x', '', 'Ditolak', num(all.filter(r => r.status === 'Ditolak').length))}</div>
   <div class="panel"><div class="ptitle"><h3>Riwayat pengajuan</h3><small>klik baris untuk melihat atau melengkapi</small></div>
   <div class="tbl-wrap"><table><thead><tr><th>Masuk</th><th>Nama Merchant</th><th>Jenis</th><th>Tipe</th><th>EDC</th><th>Dokumen</th><th>Status</th><th>MID</th></tr></thead><tbody>
@@ -841,6 +861,7 @@ async function viewMyPengajuan() {
     : emptyRow(8, 'Belum ada pengajuan. Klik "Ajukan EDC" untuk mulai.')}
   </tbody></table></div></div>`;
   $('#myAdd').onclick = () => formPengajuanMY();
+  if ($('#maLihat')) $('#maLihat').onclick = () => go('staging');
   $('#view').querySelectorAll('tr[data-id]').forEach(tr => tr.onclick = () => formPengajuanMY(all.find(r => r.id == tr.dataset.id)));
 }
 
@@ -1012,6 +1033,28 @@ async function bacaExcel(file) {
   return { headers, rows };
 }
 
+function stagingKolom(H) {
+  const cari = (re, not) => H.find(h => re.test(h) && !(not && not.test(h)));
+  return {
+    nama: cari(/nama\s*(my|marketing|sales|pemasar|ao|am|rm|petugas|pegawai)/i) || cari(/(marketing|sales|petugas|referral|referal)/i, /nip|id|kode/i) || cari(/nama/i, /merchant|toko|usaha|outlet|pemilik|nasabah/i) || '',
+    nip: cari(/\bnip\b|npp|nik\s*peg|no\.?\s*pegawai/i) || '',
+    status: cari(/status|approval/i) || ''
+  };
+}
+const normNip = x => String(x ?? '').replace(/[^0-9a-z]/gi, '').replace(/^0+/, '').toLowerCase();
+const normNama = x => String(x ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+function aplikasiSaya(up, my) {
+  if (!up || !my) return null;
+  const k = stagingKolom(up.headers), H = up.headers;
+  const ni = H.indexOf(k.nama), pi = H.indexOf(k.nip), si = H.indexOf(k.status);
+  if (ni < 0 && pi < 0) return null;
+  const nip = normNip(my.nip), nama = normNama(my.nama);
+  const rows = up.rows.filter(r => (pi >= 0 && nip && normNip(r[pi]) === nip) || (ni >= 0 && normNama(r[ni]) === nama));
+  const by = {};
+  if (si >= 0) rows.forEach(r => { const v = String(r[si] ?? '').trim() || '(kosong)'; by[v] = (by[v] || 0) + 1; });
+  return { total: rows.length, by: Object.entries(by).sort((a, b) => b[1] - a[1]), up, statusKol: k.status };
+}
+
 async function viewStaging() {
   const { data, error } = await sb.from('staging_upload').select('*').order('uploaded_at', { ascending: false }).limit(1);
   if (error) return $('#view').innerHTML = `<div class="msg err">${esc(errText(error))}</div>`;
@@ -1035,12 +1078,9 @@ async function viewStaging() {
   };
   if (!up) { $('#view').innerHTML = head + `<div class="panel empty">${ic('file')}<div>Belum ada data staging. ${can('raja') ? 'Upload file Excel Merchant Application untuk melihat rekap per Nama dan NIP.' : 'Admin Raja belum mengupload Excel Merchant Application.'}</div></div>`; return bind(); }
   const H = up.headers, R = up.rows;
-  const cari = (re, not) => H.find(h => re.test(h) && !(not && not.test(h)));
-  const s = {
-    nama: cari(/nama\s*(my|marketing|sales|pemasar|ao|am|rm|petugas|pegawai)/i) || cari(/(marketing|sales|petugas|referral|referal)/i, /nip|id|kode/i) || cari(/nama/i, /merchant|toko|usaha|outlet|pemilik|nasabah/i) || '',
-    nip: cari(/\bnip\b|npp|nik\s*peg|no\.?\s*pegawai/i) || '',
-    pecah: cari(/status|approval/i) || '', q: '', page: 0, raw: '', rpage: 0
-  };
+  const kk = stagingKolom(H);
+  const s = { nama: kk.nama, nip: kk.nip, pecah: kk.status, q: '', page: 0, raw: '', rpage: 0 };
+  const myMe = can('marketing') ? state.masterMY.find(m => m.id === state.profile.my_id) : null;
   const opt = (sel, kosong) => `<option value="">${kosong}</option>` + H.map(h => `<option ${h === sel ? 'selected' : ''}>${esc(h)}</option>`).join('');
   $('#view').innerHTML = head + `
   <div class="kpis" id="stKpi"></div>
@@ -1082,11 +1122,11 @@ async function viewStaging() {
     const rows = pivot.rows.filter(o => !q || o.nama.toLowerCase().includes(q) || o.nip.toLowerCase().includes(q));
     const tot = c => rows.reduce((a, o) => a + (c ? (o.by[c] || 0) : o.total), 0);
     $('#stPivot').innerHTML = `<thead><tr><th>#</th><th>Nama</th><th>NIP</th>${pivot.cols.map(c => `<th class="r">${esc(c)}</th>`).join('')}<th class="r">Total</th></tr></thead><tbody>
-      ${rows.length ? rows.map((o, i) => `<tr><td class="muted">${i + 1}</td><td><b>${esc(o.nama)}</b></td><td class="nw">${esc(o.nip || '–')}</td>${pivot.cols.map(c => `<td class="r">${o.by[c] ? num(o.by[c]) : '<span class="muted">–</span>'}</td>`).join('')}<td class="r"><b>${num(o.total)}</b></td></tr>`).join('') : emptyRow(4 + pivot.cols.length, 'Tidak ada data yang cocok.')}
+      ${rows.length ? rows.map((o, i) => `<tr class="${myMe && ((o.nip && normNip(o.nip) === normNip(myMe.nip)) || normNama(o.nama) === normNama(myMe.nama)) ? 'saya' : ''}"><td class="muted">${i + 1}</td><td><b>${esc(o.nama)}</b></td><td class="nw">${esc(o.nip || '–')}</td>${pivot.cols.map(c => `<td class="r">${o.by[c] ? num(o.by[c]) : '<span class="muted">–</span>'}</td>`).join('')}<td class="r"><b>${num(o.total)}</b></td></tr>`).join('') : emptyRow(4 + pivot.cols.length, 'Tidak ada data yang cocok.')}
       </tbody>${rows.length ? `<tfoot><tr><td></td><td><b>Total</b></td><td></td>${pivot.cols.map(c => `<td class="r"><b>${num(tot(c))}</b></td>`).join('')}<td class="r"><b>${num(tot())}</b></td></tr></tfoot>` : ''}`;
     $('#stKpi').innerHTML = kpi('file', '', 'Total aplikasi', num(R.length)) + kpi('users', 'ok', 'Jumlah Nama', num(pivot.rows.length)) +
       kpi('chart', 'warn', 'Rata-rata per Nama', (pivot.rows.length ? (R.length / pivot.rows.length) : 0).toLocaleString('id-ID', { maximumFractionDigits: 1 })) +
-      kpi('check', 'y', 'Terbanyak', esc(pivot.rows[0]?.nama ?? '–'), pivot.rows[0] ? num(pivot.rows[0].total) + ' aplikasi' : '');
+      (myMe ? kpi('id', 'y', 'Aplikasi kamu', num(aplikasiSaya(up, myMe)?.total ?? 0), esc(myMe.nama)) : kpi('check', 'y', 'Terbanyak', esc(pivot.rows[0]?.nama ?? '–'), pivot.rows[0] ? num(pivot.rows[0].total) + ' aplikasi' : ''));
   };
   const drawRaw = () => {
     const q = s.raw.toLowerCase();
