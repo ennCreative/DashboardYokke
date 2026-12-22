@@ -10,6 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="Yokke">
 <link rel="icon" href="logo-yokke.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://tdeofaooumcvzynfyvvv.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
@@ -552,7 +554,6 @@ tfoot td{background:#FAFBFB;border-top:1px solid var(--line)}
 </svg>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 /* ================= KONFIGURASI ================= */
 const SUPABASE_URL = 'https://tdeofaooumcvzynfyvvv.supabase.co';
@@ -684,7 +685,7 @@ function formGantiPw(wajib) {
 async function boot() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return showOnly('auth');
-  const { data: p, error } = await sb.from('profiles').select('*').eq('id', session.user.id).single();
+  const [{ data: p, error }] = await Promise.all([sb.from('profiles').select('*').eq('id', session.user.id).single(), loadMasterMY()]);
   if (error || !p) { toast('Profil tidak ditemukan', true); return keluar(); }
   state.profile = p;
   if (p.status !== 'aktif' || !p.role) {
@@ -696,8 +697,8 @@ async function boot() {
   $('#today').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Makassar' });
   showOnly('app');
   $('#btnTbrMe').classList.toggle('hidden', p.role !== 'raja');
-  await loadMasterMY();
   go(state.menu);
+  if (p.role === 'raja' || p.role === 'mti') setTimeout(() => pakaiXLSX().catch(() => {}), 2000);
   if (p.harus_ganti_pw) formGantiPw(true);
 }
 
@@ -729,6 +730,15 @@ function go(k) {
 }
 
 /* ================= MASTER MY ================= */
+let _xlsx = null;
+function pakaiXLSX() {
+  if (window.XLSX) return Promise.resolve();
+  return _xlsx || (_xlsx = new Promise((ok, gagal) => {
+    const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+    sc.onload = ok; sc.onerror = () => { _xlsx = null; sc.remove(); gagal(new Error('Pembaca Excel gagal dimuat. Cek koneksi lalu coba lagi.')); };
+    document.head.appendChild(sc);
+  }));
+}
 async function loadMasterMY() { const { data } = await sb.from('master_my').select('*').order('nama'); state.masterMY = data || []; }
 
 async function viewMY() {
@@ -761,7 +771,8 @@ function formMY(r) {
   };
 }
 
-function templateMY() {
+async function templateMY() {
+  try { await pakaiXLSX(); } catch (e) { return toast(e.message, true); }
   const ws = XLSX.utils.aoa_to_sheet([['Nama MY', 'NIP', 'Status']]);
   ws['!cols'] = [{ wch: 32 }, { wch: 20 }, { wch: 12 }];
   const help = XLSX.utils.aoa_to_sheet([
@@ -783,6 +794,7 @@ function templateMY() {
 
 async function bulkMY(file) {
   let aoa;
+  try { await pakaiXLSX(); } catch (e) { return toast(e.message, true); }
   try {
     const wb = XLSX.read(await file.arrayBuffer(), { raw: false });
     const ws = wb.Sheets['Nama MY'] || wb.Sheets[wb.SheetNames[0]];
@@ -1262,6 +1274,7 @@ function viewLivin() {
 
 /* ================= STAGGING EDC (EXCEL MERCHANT APPLICATION) ================= */
 async function bacaExcel(file) {
+  await pakaiXLSX();
   if (file.size > 15 * 1024 * 1024) throw new Error('File terlalu besar (maks 15 MB).');
   const wb = XLSX.read(await file.arrayBuffer(), { cellDates: true });
   const ws = wb.Sheets[wb.SheetNames[0]];
