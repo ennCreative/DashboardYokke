@@ -209,6 +209,44 @@ a.btn{text-decoration:none}
 .tsel{display:flex;flex-direction:column;gap:5px;margin:0;font-size:12.5px}
 .tsel select{min-width:180px}
 th.r,td.r{text-align:right}
+.ia{padding:0;overflow:hidden}
+.ia-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:20px 22px 16px}
+.ia-head h3{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.ia-head small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.ia-tools{display:flex;gap:8px;align-items:center;flex:1;justify-content:flex-end;min-width:240px}
+.ia-tools .search{max-width:300px}
+.ia-tools .search input{padding-top:8px;padding-bottom:8px}
+.ia-atur{display:flex;gap:12px;flex-wrap:wrap;padding:14px 22px 16px;background:#FAFBFB;border-top:1px solid var(--line)}
+.ia-wrap{overflow:auto;max-height:620px;border-top:1px solid var(--line)}
+.ia-tbl{table-layout:fixed;min-width:640px}
+.ia-tbl th{background:#fff;padding:0;border-bottom:1px solid var(--line);z-index:2;vertical-align:bottom}
+.ia-tbl th button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:7px;width:100%;padding:12px 14px;cursor:pointer;font-weight:600;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ia-tbl th.r button{justify-content:flex-end}
+.ia-tbl th button:hover{color:var(--text)}
+.ia-tbl th button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+.ia-tbl th[aria-sort="ascending"] button,.ia-tbl th[aria-sort="descending"] button{color:var(--navy)}
+.ia-tbl th.c,.ia-tbl th:last-child{padding:12px 14px;font-weight:600;font-size:12.5px;color:var(--muted)}
+.ia-ar{font-size:9px;width:8px}
+.ia-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.ia-tbl td{padding:12px 14px;vertical-align:middle;border-top:1px solid var(--line-2)}
+.ia-tbl tbody tr:hover td{background:#F9FBFC}
+.ia-tbl td.c{text-align:center}
+.ia-rk{color:var(--muted);font-size:12.5px;font-weight:700}
+.ia-who{display:flex;align-items:center;gap:12px;min-width:0}
+.ia-who > div{min-width:0}
+.ia-who b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ia-av{width:34px;height:34px;border-radius:50%;background:#E9EEF1;color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:12px;flex:none}
+.ia-me{display:inline-block;margin-left:8px;font-size:11px;font-weight:800;color:var(--brand-ink);background:#fff;border:1px solid #BEE6F4;border-radius:999px;padding:0 7px;vertical-align:1px}
+.ia-n{font-weight:600;font-size:14px}
+.ia-z{color:#C3CDD3;font-weight:500}
+.ia-tot{display:flex;align-items:center;gap:12px;justify-content:flex-end}
+.ia-tot b{font-size:15px;font-weight:800;min-width:34px;text-align:right}
+.ia-bar{flex:1;max-width:110px;height:6px;border-radius:99px;background:var(--line-2);overflow:hidden}
+.ia-bar i{display:block;height:100%;background:var(--navy);border-radius:99px}
+.ia-pct{color:var(--body);font-size:13px}
+.ia-tbl tfoot td{position:sticky;bottom:0;background:#F4F7F8;border-top:1px solid var(--line);font-weight:800;color:var(--navy);padding:13px 14px}
+.ia-tbl tr.saya td{background:var(--brand-50)}
+.ia-tbl tr.saya .ia-av{background:var(--brand);color:var(--navy)}
 tr.saya td{background:var(--brand-50)}
 tr.saya td:first-child{box-shadow:inset 3px 0 0 var(--brand)}
 tfoot td{background:#FAFBFB;border-top:1px solid var(--line)}
@@ -312,6 +350,22 @@ tfoot td{background:#FAFBFB;border-top:1px solid var(--line)}
   .livin-frame{height:82vh;min-height:560px;border-radius:10px}
   .infogrid{grid-template-columns:1fr 1fr}
   .grp-h small{display:none}
+  .panel.ia{padding:0}
+  .ia-head{padding:16px 16px 12px;flex-direction:column;align-items:stretch}
+  .ia-tools{min-width:0;width:100%;justify-content:flex-start}
+  .ia-tbl{min-width:600px}
+  .ia-tbl col:first-child{width:0!important}
+  .ia-tbl th.c,.ia-tbl td.c,.ia-tbl tfoot td:first-child{padding:0;font-size:0;border:0}
+  .ia-tbl th:nth-child(2),.ia-tbl td:nth-child(2){position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 0 var(--line)}
+  .ia-tbl thead th:nth-child(2){z-index:3}
+  .ia-tbl tfoot td:nth-child(2){background:#F4F7F8;z-index:3}
+  .ia-tbl tr.saya td:nth-child(2){background:var(--brand-50)}
+  .ia-tbl colgroup col:nth-child(2){width:190px}
+  .ia-av{display:none}
+  .ia-me{margin-left:0;margin-top:2px}
+  .ia-tools .search{max-width:none}
+  .ia-atur{padding:12px 16px}
+  .ia-atur .tsel,.ia-atur select{width:100%}
   .overlay{padding:0;align-items:flex-end}
   .modal{border-radius:16px 16px 0 0;max-height:94vh;overflow:auto}
   .mh{position:sticky;top:0;background:#fff;z-index:2;padding:16px 18px}
@@ -526,8 +580,8 @@ async function boot() {
 
 /* ================= NAVIGASI ================= */
 function menus() {
-  if (can('marketing')) return [['incoming', 'Pengajuan EDC', 'inbox', '', 'Pengajuan'], ['ajukan', 'Ajukan EDC', 'plus', '', 'Ajukan'], ['staging', 'Staging EDC', 'file', '', 'Staging']];
-  const m = [['incoming', 'Pengajuan EDC', 'inbox', '', 'Pengajuan'], ['staging', 'Staging EDC', 'file', '', 'Staging'], ['livin', 'Akuisisi Livin’ Food', 'chart', '', 'Livin’'], ['info', 'Info Change', 'swap', '', 'Info']];
+  if (can('marketing')) return [['incoming', 'Pengajuan EDC', 'inbox', '', 'Pengajuan'], ['ajukan', 'Ajukan EDC', 'plus', '', 'Ajukan'], ['staging', 'Stagging EDC', 'file', '', 'Stagging']];
+  const m = [['incoming', 'Pengajuan EDC', 'inbox', '', 'Pengajuan'], ['staging', 'Stagging EDC', 'file', '', 'Stagging'], ['livin', 'Akuisisi Livin’ Food', 'chart', '', 'Livin’'], ['info', 'Info Change', 'swap', '', 'Info']];
   if (can('raja', 'mti')) m.push(['my', 'Master Nama MY', 'id', 'Admin', 'Nama MY']);
   if (can('raja')) m.push(['users', 'Pengguna', 'users', 'Admin', 'Pengguna']);
   return m;
@@ -905,7 +959,7 @@ async function viewMyPengajuan() {
         <div class="hero-leg">${seg.slice(0, 6).map(x => `<span style="--c:${x.c}">${esc(x.k)} <b>${num(x.v)}</b></span>`).join('')}</div>`
         : `<div class="hero-leg">Belum ada aplikasi atas namamu di tarikan terakhir. Kalau seharusnya ada, cek NIP di Merchant Application sama dengan NIP-mu.</div>`}</div>
     </div>
-    <div class="hero-foot"><span>Tarikan ${esc(ma.up.nama_file || 'Merchant Application')}, diperbarui ${fmtWaktu(ma.up.uploaded_at)}</span><button class="linkbtn" type="button" id="maLihat">Lihat rekap Staging EDC</button></div>`}
+    <div class="hero-foot"><span>Tarikan ${esc(ma.up.nama_file || 'Merchant Application')}, diperbarui ${fmtWaktu(ma.up.uploaded_at)}</span><button class="linkbtn" type="button" id="maLihat">Lihat Incoming Aplikasi</button></div>`}
   </section>
   <div class="kpis">${kpi('inbox', '', 'Pengajuan saya', num(all.length)) + kpi('clock', 'warn', 'Diproses', num(all.filter(r => r.status === 'Diproses').length)) + kpi('check', 'ok', 'Approve', num(all.filter(r => r.status === 'Approve').length), `${num(all.filter(r => r.mid).length)} sudah ada MID`) + kpi('x', '', 'Ditolak', num(all.filter(r => r.status === 'Ditolak').length))}</div>
   <div class="panel"><div class="ptitle"><h3>Pengajuan EDC saya</h3><small>Buka untuk melihat atau melengkapi dokumen</small></div>
@@ -1080,7 +1134,7 @@ function viewLivin() {
   <div class="livin-frame"><iframe src="${LIVIN_URL}" title="Dashboard Monitoring Akuisisi Livin’ Food" loading="lazy"></iframe></div>`;
 }
 
-/* ================= STAGING EDC (EXCEL MERCHANT APPLICATION) ================= */
+/* ================= STAGGING EDC (EXCEL MERCHANT APPLICATION) ================= */
 async function bacaExcel(file) {
   if (file.size > 15 * 1024 * 1024) throw new Error('File terlalu besar (maks 15 MB).');
   const wb = XLSX.read(await file.arrayBuffer(), { cellDates: true });
@@ -1120,7 +1174,7 @@ async function viewStaging() {
   const { data, error } = await sb.from('staging_upload').select('*').order('uploaded_at', { ascending: false }).limit(1);
   if (error) return $('#view').innerHTML = `<div class="msg err">${esc(errText(error))}</div>`;
   const up = data[0];
-  const head = `<div class="head"><div><div class="eyebrow">Staging EDC</div><h2>Staging Merchant Application</h2>
+  const head = `<div class="head"><div><div class="eyebrow">Stagging EDC</div><h2>Stagging Merchant Application</h2>
     <div class="desc">Rekap Excel Merchant Application per Nama dan NIP, diupload oleh Admin Raja.${up ? ` Update terakhir: <b style="color:var(--text)">${fmtWaktu(up.uploaded_at)}</b> · ${esc(up.nama_file || '')} · oleh ${esc(up.uploaded_by_nama || '–')}` : ''}</div></div>
     <div class="actions">${up ? `<button class="btn ghost" id="stCsv" type="button">${ic('down')}Unduh rekap</button>` : ''}${can('raja') ? `<input type="file" id="stFile" accept=".xlsx,.xls,.csv" class="hidden"><button class="btn yellow" id="stUp" type="button">${ic('up')}Upload Excel</button>` : ''}</div></div>`;
   const bind = () => {
@@ -1137,25 +1191,26 @@ async function viewStaging() {
       } catch (err) { toast('Gagal upload: ' + errText(err), true); $('#stUp').disabled = false; $('#stUp').innerHTML = `${ic('up')}Upload Excel`; }
     };
   };
-  if (!up) { $('#view').innerHTML = head + `<div class="panel empty">${ic('file')}<div>Belum ada data staging. ${can('raja') ? 'Upload file Excel Merchant Application untuk melihat rekap per Nama dan NIP.' : 'Admin Raja belum mengupload Excel Merchant Application.'}</div></div>`; return bind(); }
+  if (!up) { $('#view').innerHTML = head + `<div class="panel empty">${ic('file')}<div>Belum ada data stagging. ${can('raja') ? 'Upload file Excel Merchant Application untuk melihat rekap per Nama dan NIP.' : 'Admin Raja belum mengupload Excel Merchant Application.'}</div></div>`; return bind(); }
   const H = up.headers, R = up.rows;
   const kk = stagingKolom(H);
-  const s = { nama: kk.nama, nip: kk.nip, pecah: kk.status, q: '', page: 0, raw: '', rpage: 0 };
+  const s = { nama: kk.nama, nip: kk.nip, pecah: kk.status, q: '', page: 0, raw: '', rpage: 0, sort: 'total', dir: -1 };
   const myMe = can('marketing') ? state.masterMY.find(m => m.id === state.profile.my_id) : null;
   const opt = (sel, kosong) => `<option value="">${kosong}</option>` + H.map(h => `<option ${h === sel ? 'selected' : ''}>${esc(h)}</option>`).join('');
   $('#view').innerHTML = head + `
   <div class="kpis" id="stKpi"></div>
-  <div class="panel">
-    <div class="ptitle"><h3>Rekap per Nama dan NIP</h3><small>atur kolomnya bila tebakan otomatis kurang tepat</small></div>
-    <div class="toolbar">
-      <label class="tsel${can('marketing') ? ' hidden' : ''}">Kolom Nama<select id="stNama">${opt(s.nama, 'Pilih kolom Nama')}</select></label>
-      <label class="tsel${can('marketing') ? ' hidden' : ''}">Kolom NIP<select id="stNip">${opt(s.nip, 'Pilih kolom NIP')}</select></label>
-      <label class="tsel${can('marketing') ? ' hidden' : ''}">Pecah per kolom<select id="stPecah">${opt(s.pecah, 'Tidak dipecah')}</select></label>
-      <div class="search">${ic('search')}<input id="stQ" placeholder="Cari nama atau NIP…" aria-label="Cari rekap"></div>
+  <div class="panel ia">
+    <div class="ia-head"><div><h3>Incoming Aplikasi</h3><small id="iaSub"></small></div>
+      <div class="ia-tools"><div class="search">${ic('search')}<input id="stQ" placeholder="Cari nama atau NIP" aria-label="Cari Incoming Aplikasi"></div>
+      ${can('marketing') ? '' : `<button class="btn ghost sm" type="button" id="iaAtur" aria-expanded="false">Atur kolom</button>`}</div></div>
+    <div class="ia-atur hidden" id="iaAturBox">
+      <label class="tsel">Kolom Nama<select id="stNama">${opt(s.nama, 'Pilih kolom Nama')}</select></label>
+      <label class="tsel">Kolom NIP<select id="stNip">${opt(s.nip, 'Pilih kolom NIP')}</select></label>
+      <label class="tsel">Kolom status<select id="stPecah">${opt(s.pecah, 'Tanpa rincian status')}</select></label>
     </div>
-    <div class="tbl-wrap"><table id="stPivot"></table></div>
+    <div class="ia-wrap"><table class="ia-tbl" id="stPivot"></table></div>
   </div>
-  <div class="panel"><div class="ptitle"><h3>Data staging</h3><small>${num(R.length)} baris dari Excel</small></div>
+  <div class="panel"><div class="ptitle"><h3>Data Stagging</h3><small>${num(R.length)} baris dari Excel</small></div>
     <div class="toolbar"><div class="search">${ic('search')}<input id="stRaw" placeholder="Cari di semua kolom…" aria-label="Cari data"></div></div>
     <div class="tbl-wrap" style="max-height:520px"><table><thead><tr>${H.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody id="stBody"></tbody></table></div>
     <div class="pager"><span id="stInfo"></span><span><button class="btn ghost sm" id="stPrev" type="button">‹ Sebelumnya</button><button class="btn ghost sm" id="stNext" type="button">Berikutnya ›</button></span></div>
@@ -1178,15 +1233,30 @@ async function viewStaging() {
     const lain = ci >= 0 && vals.length > cols.length;
     pivot = { cols: lain ? [...cols, 'Lainnya'] : cols, rows: [...map.values()].sort((a, b) => b.total - a.total) };
   };
+  const warnaSt = k => /approv|setuju|aktif|done|selesai|sukses|live/i.test(k) ? '#1C7F5C' : /reject|tolak|batal|gagal|cancel/i.test(k) ? '#B6402F' : /pend|proses|review|tunggu|wait|cek/i.test(k) ? '#C98A12' : k === 'Lainnya' ? '#9AA8B2' : '#00B4E5';
   const drawPivot = () => {
     const q = s.q.toLowerCase();
-    const rows = pivot.rows.filter(o => !q || o.nama.toLowerCase().includes(q) || o.nip.toLowerCase().includes(q));
+    const val = (o, k) => k === 'nama' ? o.nama.toLowerCase() : k === 'total' ? o.total : (o.by[k] || 0);
+    const rows = pivot.rows.filter(o => !q || o.nama.toLowerCase().includes(q) || o.nip.toLowerCase().includes(q))
+      .sort((a, b) => { const x = val(a, s.sort), y = val(b, s.sort); return (x < y ? -1 : x > y ? 1 : 0) * s.dir || b.total - a.total; });
     const tot = c => rows.reduce((a, o) => a + (c ? (o.by[c] || 0) : o.total), 0);
-    $('#stPivot').innerHTML = `<thead><tr><th>#</th><th>Nama</th><th>NIP</th>${pivot.cols.map(c => `<th class="r">${esc(c)}</th>`).join('')}<th class="r">Total</th></tr></thead><tbody>
-      ${rows.length ? rows.map((o, i) => `<tr class="${myMe && ((o.nip && normNip(o.nip) === normNip(myMe.nip)) || normNama(o.nama) === normNama(myMe.nama)) ? 'saya' : ''}"><td class="muted">${i + 1}</td><td><b>${esc(o.nama)}</b></td><td class="nw">${esc(o.nip || '–')}</td>${pivot.cols.map(c => `<td class="r">${o.by[c] ? num(o.by[c]) : '<span class="muted">–</span>'}</td>`).join('')}<td class="r"><b>${num(o.total)}</b></td></tr>`).join('') : emptyRow(4 + pivot.cols.length, 'Tidak ada data yang cocok.')}
-      </tbody>${rows.length ? `<tfoot><tr><td></td><td><b>Total</b></td><td></td>${pivot.cols.map(c => `<td class="r"><b>${num(tot(c))}</b></td>`).join('')}<td class="r"><b>${num(tot())}</b></td></tr></tfoot>` : ''}`;
-    $('#stKpi').innerHTML = kpi('file', '', 'Total aplikasi', num(R.length)) + kpi('users', 'ok', 'Jumlah Nama', num(pivot.rows.length)) +
-      kpi('chart', 'warn', 'Rata-rata per Nama', (pivot.rows.length ? (R.length / pivot.rows.length) : 0).toLocaleString('id-ID', { maximumFractionDigits: 1 })) +
+    const all = tot(), max = Math.max(1, ...rows.map(o => o.total));
+    const saya = o => myMe && ((o.nip && normNip(o.nip) === normNip(myMe.nip)) || normNama(o.nama) === normNama(myMe.nama));
+    const th = (k, label, cls = '', dot = '') => `<th class="${cls}" aria-sort="${s.sort === k ? (s.dir > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" data-sort="${esc(k)}">${dot ? `<i class="ia-dot" style="background:${dot}"></i>` : ''}${esc(label)}<span class="ia-ar">${s.sort === k ? (s.dir > 0 ? '▲' : '▼') : ''}</span></button></th>`;
+    $('#iaSub').textContent = `${num(pivot.rows.length)} marketing · ${num(R.length)} aplikasi${s.pecah ? ` · rincian per ${s.pecah}` : ''}`;
+    $('#stPivot').innerHTML = `<colgroup><col style="width:52px"><col style="min-width:190px"><col span="${pivot.cols.length}" style="width:${pivot.cols.length > 5 ? 96 : 112}px"><col style="width:190px"><col style="width:84px"></colgroup>
+      <thead><tr><th class="c">#</th>${th('nama', 'Marketing')}${pivot.cols.map(c => th(c, c, 'r', warnaSt(c))).join('')}${th('total', 'Total aplikasi', 'r')}<th class="r">Porsi</th></tr></thead><tbody>
+      ${rows.length ? rows.map((o, i) => `<tr class="${saya(o) ? 'saya' : ''}">
+        <td class="c ia-rk">${i + 1}</td>
+        <td><div class="ia-who"><span class="ia-av">${esc(initials(o.nama))}</span><div><b>${esc(o.nama)}</b>${saya(o) ? '<span class="ia-me">Kamu</span>' : ''}<div class="sub">${o.nip ? `NIP ${esc(o.nip)}` : 'NIP tidak ada'}</div></div></div></td>
+        ${pivot.cols.map(c => `<td class="r ia-n">${o.by[c] ? num(o.by[c]) : '<span class="ia-z">0</span>'}</td>`).join('')}
+        <td class="r"><div class="ia-tot"><span class="ia-bar"><i style="width:${(o.total / max * 100).toFixed(1)}%"></i></span><b>${num(o.total)}</b></div></td>
+        <td class="r ia-pct">${all ? (o.total / all * 100).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '0'}%</td></tr>`).join('')
+        : emptyRow(4 + pivot.cols.length, 'Tidak ada nama atau NIP yang cocok dengan pencarian.')}
+      </tbody>${rows.length ? `<tfoot><tr><td></td><td>Total ${q ? 'hasil pencarian' : 'semua'}</td>${pivot.cols.map(c => `<td class="r">${num(tot(c))}</td>`).join('')}<td class="r">${num(all)}</td><td class="r">${q ? ((all / Math.max(1, R.length)) * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 }) : '100'}%</td></tr></tfoot>` : ''}`;
+    $('#stPivot').querySelectorAll('[data-sort]').forEach(b => b.onclick = () => { const k = b.dataset.sort; s.dir = s.sort === k ? -s.dir : (k === 'nama' ? 1 : -1); s.sort = k; drawPivot(); });
+    $('#stKpi').innerHTML = kpi('file', '', 'Total aplikasi', num(R.length)) + kpi('users', 'ok', 'Jumlah marketing', num(pivot.rows.length)) +
+      kpi('chart', 'warn', 'Rata-rata per marketing', (pivot.rows.length ? (R.length / pivot.rows.length) : 0).toLocaleString('id-ID', { maximumFractionDigits: 1 })) +
       (myMe ? kpi('id', 'y', 'Aplikasi kamu', num(aplikasiSaya(up, myMe)?.total ?? 0), esc(myMe.nama)) : kpi('check', 'y', 'Terbanyak', esc(pivot.rows[0]?.nama ?? '–'), pivot.rows[0] ? num(pivot.rows[0].total) + ' aplikasi' : ''));
   };
   const drawRaw = () => {
@@ -1197,6 +1267,7 @@ async function viewStaging() {
     $('#stInfo').textContent = rows.length ? `${s.rpage * per + 1}–${Math.min(rows.length, s.rpage * per + per)} dari ${num(rows.length)}` : '';
     $('#stPrev').disabled = s.rpage === 0; $('#stNext').disabled = s.rpage >= pages - 1;
   };
+  if ($('#iaAtur')) $('#iaAtur').onclick = () => { const box = $('#iaAturBox'); box.classList.toggle('hidden'); $('#iaAtur').setAttribute('aria-expanded', String(!box.classList.contains('hidden'))); };
   $('#stNama').onchange = e => { s.nama = e.target.value; hitung(); drawPivot(); };
   $('#stNip').onchange = e => { s.nip = e.target.value; hitung(); drawPivot(); };
   $('#stPecah').onchange = e => { s.pecah = e.target.value; hitung(); drawPivot(); };
@@ -1204,7 +1275,7 @@ async function viewStaging() {
   $('#stRaw').oninput = e => { s.raw = e.target.value; s.rpage = 0; drawRaw(); };
   $('#stPrev').onclick = () => { s.rpage--; drawRaw(); };
   $('#stNext').onclick = () => { s.rpage++; drawRaw(); };
-  $('#stCsv').onclick = () => csvDownload('rekap-staging-nama-nip.csv', ['Nama', 'NIP', ...pivot.cols, 'Total'], pivot.rows.map(o => [o.nama, o.nip, ...pivot.cols.map(c => o.by[c] || 0), o.total]));
+  $('#stCsv').onclick = () => csvDownload('incoming-aplikasi-nama-nip.csv', ['Nama', 'NIP', ...pivot.cols, 'Total'], pivot.rows.map(o => [o.nama, o.nip, ...pivot.cols.map(c => o.by[c] || 0), o.total]));
   bind(); hitung(); drawPivot(); drawRaw();
 }
 
