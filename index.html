@@ -1389,7 +1389,21 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal()
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') showOnly('auth'); });
-boot();
+/* Masuk dari Dashboard TBR (khusus Admin Raja TBR): #tbr=<token sekali pakai> */
+async function masukDariTBR() {
+  const m = location.hash.match(/[#&]tbr=([A-Za-z0-9_-]{10,200})/);
+  if (!m) return false;
+  history.replaceState(null, '', location.pathname + location.search);
+  $('#authMsg').innerHTML = '<div class="msg ok">Masuk dari Dashboard TBR…</div>';
+  await sb.auth.signOut({ scope: 'local' }).catch(() => {});
+  let { error } = await sb.auth.verifyOtp({ token_hash: m[1], type: 'email' });
+  if (error) ({ error } = await sb.auth.verifyOtp({ token_hash: m[1], type: 'magiclink' }));
+  if (error) { showOnly('auth'); authMsg('Masuk dari Dashboard TBR gagal atau tautannya sudah dipakai. Tekan lagi tombol Dashboard Yokke di Dashboard TBR.'); return true; }
+  $('#authMsg').innerHTML = ''; state.menu = 'incoming';
+  toast('Masuk sebagai Admin Raja dari Dashboard TBR');
+  return false;
+}
+masukDariTBR().then(gagal => { if (!gagal) boot(); });
 </script>
 </body>
 </html>
