@@ -282,6 +282,135 @@ th.r,td.r{text-align:right}
 .rc-st-c{display:inline-flex;align-items:center;gap:7px;font-weight:600}
 .ia-tbl tr.saya td{background:var(--brand-50)}
 .ia-tbl tr.saya .ia-av{background:var(--brand);color:var(--navy)}
+/* ---------- Pengajuan EDC (admin) ---------- */
+.grid2v{display:grid;grid-template-columns:1fr 1.4fr;gap:16px;margin-bottom:20px}
+.grid2v .panel{margin-top:0}
+.ap-wrap .toolbar{margin-bottom:6px}
+.ap{margin-top:26px}
+.ap-h{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.ap-h h3{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.ap-h small{color:var(--muted);font-size:13px}
+.ap-mark{width:6px;height:34px;border-radius:3px;flex:none;display:inline-block}
+.ap-mark.tbr{background:var(--navy)}.ap-mark.my{background:var(--brand)}
+.ap-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.ap-tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;color:var(--body);cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.ap-tabs button b{background:var(--line-2);color:var(--text);border-radius:999px;padding:0 7px;font-size:12px}
+.ap-tabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.ap-tabs button.on b{background:rgba(255,255,255,.18);color:#fff}
+.ap-list{display:flex;flex-direction:column;gap:8px}
+.ap-row{display:grid;grid-template-columns:56px minmax(0,1fr) 120px 150px auto;gap:16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 12px;transition:border-color .15s,box-shadow .15s}
+.ap-row:hover{border-color:#C9D5DC;box-shadow:0 2px 10px rgba(6,43,61,.06)}
+.ap-date{width:56px;height:56px;border-radius:10px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.ap-date b{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.ap-date span{font-size:11.5px;color:var(--muted);font-weight:700;margin-top:3px}
+.ap-name{display:block;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:12.5px;color:var(--muted)}
+.ap-meta span{white-space:nowrap}
+.ap-dok{display:flex;align-items:center;gap:10px}
+.ap-dok b{display:block;font-size:14px;font-weight:800}
+.ap-dok span{font-size:11.5px;color:var(--muted)}
+.ap-ring{width:32px;height:32px;border-radius:50%;flex:none;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line-2) 0);position:relative}
+.ap-ring::after{content:"";position:absolute;inset:5px;background:#fff;border-radius:50%}
+.ap-st{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.ap-mid{font-size:12px;color:var(--body);font-weight:700}
+.ap-open .ic{width:16px;height:16px;margin-right:-4px}
+.ap-empty{text-align:center;color:var(--muted);padding:28px 12px;border:1px dashed var(--line);border-radius:12px;background:#FCFDFD}
+.ap-empty .ic{width:26px;height:26px;color:#B5C1C9;margin-bottom:6px}
+.note.bad{background:var(--bad-bg);border-color:#F1C9C1}.note.bad .ic{color:var(--bad)}
+.note.ok{background:var(--ok-bg);border-color:#BFE2D4}.note.ok .ic{color:var(--ok)}
+.ulas{font-size:12.5px;margin-top:4px;padding:4px 8px;border-radius:6px;display:inline-block}
+.ulas.ok{background:var(--ok-bg);color:var(--ok)}.ulas.bad{background:var(--bad-bg);color:var(--bad);font-weight:600}
+
+/* ---------- ruang periksa dokumen ---------- */
+body.rv-open{overflow:hidden}
+.rv{position:fixed;inset:0;z-index:45;background:var(--bg);display:flex;flex-direction:column}
+.rv-loading{margin:auto;display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--body);text-align:center;padding:24px}
+.rv-loading .ic{width:34px;height:34px;color:var(--brand-ink)}
+.rv-top{display:flex;align-items:center;gap:16px;padding:12px 20px;background:#fff;border-bottom:1px solid var(--line)}
+.rv-back{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--navy);flex:none}
+.rv-back .ic{transform:rotate(180deg)}
+.rv-back:hover{border-color:var(--navy)}
+.rv-title{min-width:0;flex:1}
+.rv-kicker{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);font-weight:700}
+.rv-kicker .ap-mark{height:12px;width:4px}
+.rv-title h2{font-size:19px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-prog{display:flex;flex-direction:column;gap:6px;min-width:170px;font-size:12.5px;color:var(--muted)}
+.rv-prog b{color:var(--text)}
+.rv-bar{height:6px;border-radius:99px;background:var(--line-2);overflow:hidden}.rv-bar i{display:block;height:100%;background:var(--ok)}
+.rv-body{flex:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,1fr)}
+.rv-side{background:#fff;border-right:1px solid var(--line);overflow:auto;padding:16px 14px}
+.rv-sec{font-size:13px;font-weight:800;color:var(--text);margin:0 4px 10px;display:flex;justify-content:space-between}
+.rv-sec span{color:var(--muted)}
+.rv-docs{display:flex;flex-direction:column;gap:4px}
+.rv-doc{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.rv-doc:hover{background:var(--bg)}
+.rv-doc.on{background:var(--brand-50);border-color:#BEE6F4}
+.rv-doc:focus-visible{outline:2px solid var(--brand)}
+.rv-dot{width:22px;height:22px;border-radius:50%;border:2px solid #CBD5DB;flex:none;display:grid;place-items:center;margin-top:1px}
+.rv-dot .ic{width:13px;height:13px;stroke-width:2.6}
+.rv-doc.ok .rv-dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.rv-doc.bad .rv-dot{background:var(--bad);border-color:var(--bad);color:#fff}
+.rv-dl{min-width:0;display:flex;flex-direction:column}
+.rv-dl b{font-size:13.5px;font-weight:700}
+.rv-dl small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-dl em{font-style:normal;font-size:12px;color:var(--bad);margin-top:3px}
+.rv-info{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.rv-info summary{cursor:pointer;font-weight:800;font-size:13px;margin:0 4px}
+.rv-info dl{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;margin:12px 4px 0;font-size:12.5px}
+.rv-info dt{color:var(--muted)}.rv-info dd{margin:0;font-weight:600;word-break:break-word}
+.rv-main{display:flex;flex-direction:column;min-height:0;padding:14px 18px 0}
+.rv-tools{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;background:#fff;padding:3px}
+.seg button{border:0;background:none;padding:7px 12px;border-radius:7px;font-weight:700;font-size:13px;color:var(--body);cursor:pointer}
+.seg button.on{background:var(--navy);color:#fff}
+.rv-hint{font-size:12.5px;color:var(--muted)}
+.rv-panes{flex:1;min-height:0;display:grid;gap:14px;padding-bottom:14px}
+.rv-panes.m1{grid-template-columns:1fr}.rv-panes.m2{grid-template-columns:1fr 1fr}
+.rv-pane{background:#fff;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.rv-panes.m2 .rv-pane.aktif{border-color:var(--brand);box-shadow:0 0 0 2px rgba(0,180,229,.18)}
+.rv-ph{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.rv-ph select{flex:1;padding:7px 10px;font-weight:700;font-size:13.5px}
+.ib{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;font-weight:800;color:var(--navy);flex:none;text-decoration:none;font-size:15px}
+.ib .ic{width:16px;height:16px}
+.ib:hover{border-color:var(--navy)}
+.rv-view{flex:1;min-height:0;background:#E9EEF1;position:relative}
+.rv-frame{width:100%;height:100%;border:0;display:block;background:#E9EEF1}
+.rv-imgbox{position:absolute;inset:0;overflow:auto;display:grid;place-items:center;padding:16px}
+.rv-imgbox img{max-width:100%;max-height:100%;transform-origin:center;transition:transform .15s;box-shadow:0 4px 18px rgba(6,43,61,.15);background:#fff}
+.rv-none{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:var(--body);padding:20px}
+.rv-none .ic{width:30px;height:30px;color:#9AAAB4}
+.rv-rev{border-top:1px solid var(--line);padding:10px 12px;background:#FCFDFD}
+.rv-rev.ok{background:#F3FAF7}.rv-rev.bad{background:#FDF5F3}
+.rv-rq{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rv-rq > span{font-weight:800;font-size:13.5px}
+.rv-btns{display:flex;gap:6px}
+.rv-btns button{display:inline-flex;align-items:center;gap:6px;border:1px solid #D5DDE2;background:#fff;border-radius:9px;padding:7px 12px;font-weight:700;font-size:13px;cursor:pointer;color:var(--body)}
+.rv-btns button .ic{width:15px;height:15px;stroke-width:2.4}
+.rv-btns .okb:hover,.rv-btns .okb.on{border-color:var(--ok);color:var(--ok)}
+.rv-btns .okb.on{background:var(--ok);color:#fff}
+.rv-btns .badb:hover,.rv-btns .badb.on{border-color:var(--bad);color:var(--bad)}
+.rv-btns .badb.on{background:var(--bad);color:#fff}
+.rv-why{display:flex;gap:8px;margin-top:8px}
+.rv-why input{flex:1;padding:8px 11px}
+.rv.locked .rv-btns button,.rv.locked [data-save]{pointer-events:none;opacity:.55}
+.rv-foot{display:flex;align-items:center;gap:14px;padding:12px 20px;background:#fff;border-top:1px solid var(--line)}
+.rv-foot > input{flex:1;max-width:520px}
+.rv-act{display:flex;gap:10px;align-items:center;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.rv-wait{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.rv-wait .ic{color:var(--warn)}
+.rv-done{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.rv-done > .ic{width:34px;height:34px;padding:7px;border-radius:50%;flex:none;color:#fff}
+.rv-done.ok > .ic{background:var(--ok)}.rv-done.bad > .ic{background:var(--bad)}
+.rv-done b{display:block}.rv-done span{font-size:12.5px;color:var(--muted)}
+.split{position:relative;display:inline-flex}
+.split > .btn:first-child{border-radius:9px 0 0 9px}
+.split-t{border-radius:0 9px 9px 0;padding:10px 10px;border-left:1px solid rgba(255,255,255,.25)}
+.split-t .ic{transform:rotate(90deg);width:16px;height:16px}
+.menu{position:absolute;right:0;bottom:calc(100% + 8px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(6,43,61,.18);padding:6px;min-width:280px;z-index:5}
+.menu button{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;width:100%;padding:10px 12px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13.5px}
+.menu button:hover,.menu button:focus-visible{background:var(--bg)}
+.menu .ic{width:16px;height:16px;color:var(--brand-ink)}
+
 tr.saya td{background:var(--brand-50)}
 .auth-lupa{text-align:center;margin-top:16px}
 .pw-field{display:flex;gap:8px;align-items:center}
@@ -409,6 +538,23 @@ tfoot td{background:#FAFBFB;border-top:1px solid var(--line)}
   .grp-h small{display:none}
   .panel.ia{padding:0}
   .ia-head{padding:16px 16px 12px;flex-direction:column;align-items:stretch}
+  .grid2v{grid-template-columns:1fr}
+  .ap-row{grid-template-columns:48px minmax(0,1fr) auto;gap:10px 12px}
+  .ap-date{width:48px;height:48px}
+  .ap-dok{grid-column:2;grid-row:2}
+  .ap-st{grid-column:3;grid-row:1;align-items:flex-end}
+  .ap-open{grid-column:3;grid-row:2;justify-self:end}
+  .rv-top{padding:10px 12px;gap:10px;flex-wrap:wrap}
+  .rv-prog{order:5;width:100%;min-width:0}
+  .rv-title h2{font-size:16px}
+  .rv-body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);overflow:auto}
+  .rv-side{border-right:0;border-bottom:1px solid var(--line);max-height:34vh;padding:10px}
+  .rv-main{padding:10px 10px 0;min-height:70vh}
+  .rv-panes.m2{grid-template-columns:1fr;grid-auto-rows:minmax(60vh,1fr)}
+  .rv-foot{flex-wrap:wrap;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  .rv-foot > input{max-width:none;width:100%}
+  .rv-act{width:100%}
+  .menu{min-width:240px}
   .ia-tools{min-width:0;width:100%;justify-content:flex-start}
   .ia-tbl th:nth-child(1),.ia-tbl td:nth-child(1){display:none}
   .ia-tbl th:nth-child(2),.ia-tbl td:nth-child(2){left:0}
@@ -526,6 +672,7 @@ tfoot td{background:#FAFBFB;border-top:1px solid var(--line)}
   </div>
 </div>
 
+<div id="rvRoot"></div>
 <div id="modalRoot"></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -869,96 +1016,298 @@ const dokSlots = (jenis, izin) => jenis === 'badan'
 const FILE_OK = /\.(pdf|jpe?g|png|docx?)$/i;
 const grupOf = r => r.sumber === 'TBR' ? 'TBR' : 'MY';
 
+const CEK = {
+  baru: { t: 'Perlu dicek', c: 'proses' },
+  Dikembalikan: { t: 'Dikembalikan', c: 'tolak' },
+  Selesai: { t: 'Selesai dicek', c: 'approve' }
+};
+const cekKey = r => r.cek_status || 'baru';
+const cekChip = r => `<span class="pill ${CEK[cekKey(r)].c}">${CEK[cekKey(r)].t}</span>`;
+const jmlDok = r => r.sumber === 'TBR' ? (Array.isArray(r.tbr_dok) ? r.tbr_dok.length : 0) : (r.incoming_dok || []).length;
+const jmlDicek = r => (r.dok_review || []).length;
+
 async function viewIncoming() {
   if (can('marketing')) return viewMyPengajuan();
-  const { data, error } = await sb.from('incoming').select('*').order('created_at', { ascending: false }).limit(3000);
+  const { data, error } = await sb.from('incoming').select('*, incoming_dok(id), dok_review(id,ok,sumber)').order('created_at', { ascending: false }).limit(3000);
   if (error) return $('#view').innerHTML = `<div class="msg err">${esc(errText(error))}</div>`;
   state.incoming = data;
-  const f = { q: '', status: '', tipe: '', pg: { TBR: 0, MY: 0 } };
-  const edit = can('raja', 'mti');
-  const grp = (k, title, desc, colPerson) => `
-  <section class="grp">
-    <div class="grp-h"><span class="gbadge ${k === 'TBR' ? 'tbr' : 'my'}">${k}</span><div><h3>${title}</h3><small>${desc}</small></div><b class="grp-n" id="gN${k}"></b></div>
-    <div class="tbl-wrap"><table><thead><tr><th>Masuk</th><th>${k === 'TBR' ? 'Kode PJ' : 'Seq No'}</th><th>Nama Merchant</th><th>Tipe</th><th>${colPerson}</th><th>EDC</th><th>Dokumen</th><th>Status</th><th>MID</th></tr></thead><tbody id="gB${k}"></tbody></table></div>
-    <div class="pager"><span id="gI${k}"></span><span><button class="btn ghost sm" data-prev="${k}" type="button">‹ Sebelumnya</button><button class="btn ghost sm" data-next="${k}" type="button">Berikutnya ›</button></span></div>
+  const f = { q: '', cek: { TBR: 'baru', MY: 'baru' }, pg: { TBR: 0, MY: 0 } };
+  const grp = (k, title, desc) => `
+  <section class="ap" data-g="${k}">
+    <div class="ap-h"><span class="ap-mark ${k === 'TBR' ? 'tbr' : 'my'}"></span><div><h3>${title}</h3><small>${desc}</small></div></div>
+    <div class="ap-tabs" role="tablist" aria-label="Saring ${title}" id="aT${k}"></div>
+    <div class="ap-list" id="aL${k}"></div>
+    <div class="pager"><span id="aI${k}"></span><span><button class="btn ghost sm" data-prev="${k}" type="button">‹ Sebelumnya</button><button class="btn ghost sm" data-next="${k}" type="button">Berikutnya ›</button></span></div>
   </section>`;
   $('#view').innerHTML = `
-  <div class="head"><div><div class="eyebrow">Incoming</div><h2>Pengajuan EDC</h2><div class="desc">Aplikasi EDC dari Outbranch (lewat Dashboard TBR setelah di-approve Admin Raja) dan dari Marketing Yokke.</div></div>
-  <div class="actions"><button class="btn ghost" id="incCsv" type="button">${ic('down')}Unduh CSV</button>${edit ? `<button class="btn" id="incAdd" type="button">${ic('plus')}Tambah Incoming</button>` : ''}</div></div>
+  <div class="head"><div><div class="eyebrow">Incoming</div><h2>Pengajuan EDC</h2><div class="desc">Periksa dokumen aplikasi EDC dari Outbranch (Dashboard TBR) dan Marketing Yokke. Klik Buka untuk mengecek dokumen.</div></div>
+  <div class="actions"><button class="btn ghost" id="incCsv" type="button">${ic('down')}Unduh CSV</button></div></div>
   <div class="kpis" id="incKpi"></div>
-  <div class="grid3" id="incOv"></div>
-  <div class="panel">
-    <div class="toolbar">
-      <div class="search">${ic('search')}<input id="incQ" placeholder="Cari merchant, MID, kode cabang, Kode PJ, Nama MY…" aria-label="Cari"></div>
-      <select id="incS" aria-label="Filter status"><option value="">Semua status</option><option>Diproses</option><option>Approve</option><option>Ditolak</option></select>
-      <select id="incT" aria-label="Filter tipe merchant"><option value="">Semua tipe merchant</option>${TIPE.map(t => `<option>${t}</option>`).join('')}</select>
-    </div>
-    ${grp('TBR', 'Aplikasi EDC TBR', 'Dari Outbranch, masuk otomatis setelah di-approve Admin Raja', 'Outbranch')}
-    ${grp('MY', 'Aplikasi EDC MY', 'Diajukan Marketing Yokke', 'Nama MY')}
+  <div class="grid2v" id="incOv"></div>
+  <div class="panel ap-wrap">
+    <div class="toolbar"><div class="search">${ic('search')}<input id="incQ" placeholder="Cari merchant, Kode PJ, outbranch, Nama MY, MID…" aria-label="Cari pengajuan"></div></div>
+    ${grp('TBR', 'Aplikasi EDC TBR', 'Dari Outbranch lewat Dashboard TBR')}
+    ${grp('MY', 'Aplikasi EDC MY', 'Diajukan Marketing Yokke')}
   </div>`;
-  const filtered = () => state.incoming.filter(r => {
-    const q = f.q.toLowerCase();
-    return (!f.status || r.status === f.status) && (!f.tipe || r.tipe_merchant === f.tipe) &&
-      (!q || [r.nama_merchant, r.mid, r.kode_cabang, r.nama_my, r.sequence_no, r.alamat, r.kode_pj, r.pengaju_nama].some(v => String(v || '').toLowerCase().includes(q)));
-  });
-  const drawGroup = (k, rows) => {
-    const per = 15, pages = Math.max(1, Math.ceil(rows.length / per));
-    f.pg[k] = Math.min(f.pg[k], pages - 1);
+  const cocok = r => { const q = f.q.toLowerCase(); return !q || [r.nama_merchant, r.mid, r.kode_cabang, r.nama_my, r.nip, r.kode_pj, r.pengaju_nama, r.pengaju_unit, r.jenis_usaha].some(v => String(v || '').toLowerCase().includes(q)); };
+  const drawGroup = k => {
+    const semua = state.incoming.filter(r => grupOf(r) === k && cocok(r));
+    const n = c => semua.filter(r => c === 'semua' || cekKey(r) === c).length;
+    $('#aT' + k).innerHTML = [['baru', 'Perlu dicek'], ['Dikembalikan', 'Dikembalikan'], ['Selesai', 'Selesai'], ['semua', 'Semua']]
+      .map(([c, t]) => `<button type="button" role="tab" aria-selected="${f.cek[k] === c}" class="${f.cek[k] === c ? 'on' : ''}" data-cek="${c}">${t}<b>${num(n(c))}</b></button>`).join('');
+    const rows = semua.filter(r => f.cek[k] === 'semua' || cekKey(r) === f.cek[k]);
+    const per = 12, pages = Math.max(1, Math.ceil(rows.length / per)); f.pg[k] = Math.min(f.pg[k], pages - 1);
     const page = rows.slice(f.pg[k] * per, f.pg[k] * per + per);
-    $('#gN' + k).textContent = `${num(rows.length)} aplikasi`;
-    $('#gB' + k).innerHTML = page.length ? page.map(r => `<tr class="click" data-id="${r.id}">
-      <td class="nw">${fmtTgl(r.tgl_masuk)}<div class="sub">${esc(String(r.jam_masuk || '').slice(0, 5))}</div></td>
-      <td class="nw">${esc(k === 'TBR' ? (r.kode_pj || '–') : (r.sequence_no || '–'))}</td>
-      <td><b>${esc(r.nama_merchant)}</b>${r.jenis ? `<span class="tag">${esc(JENIS_LBL[r.jenis])}</span>` : ''}<div class="sub">${esc(r.alamat || r.jenis_usaha || '')}</div></td>
-      <td>${esc(r.tipe_merchant || '–')}</td>
-      <td>${k === 'TBR' ? `${esc(r.pengaju_nama || '–')}<div class="sub">${esc(r.pengaju_unit || '')}</div>` : `${esc(r.nama_my || '–')}${r.nip ? `<div class="sub">${esc(r.nip)}</div>` : ''}`}</td>
-      <td>${num(r.jumlah_edc)}</td><td class="nw">${esc(r.dokumen)}</td><td>${pillStatus(r.status)}</td><td class="nw">${esc(r.mid || '–')}</td></tr>`).join('')
-      : emptyRow(9, state.incoming.some(r => grupOf(r) === k) ? 'Tidak ada data yang cocok dengan filter.' : (k === 'TBR' ? 'Belum ada aplikasi EDC dari TBR.' : 'Belum ada aplikasi EDC dari Marketing Yokke.'));
-    $('#gI' + k).textContent = rows.length ? `${f.pg[k] * per + 1}–${Math.min(rows.length, f.pg[k] * per + per)} dari ${num(rows.length)}` : '';
+    const tgl = d => { const x = new Date((d || '') + 'T00:00:00'); return isNaN(x) ? ['–', ''] : [x.getDate(), x.toLocaleDateString('id-ID', { month: 'short' })]; };
+    $('#aL' + k).innerHTML = page.length ? page.map(r => { const [dd, mm] = tgl(r.tgl_masuk); const nd = jmlDok(r), nc = jmlDicek(r);
+      return `<article class="ap-row">
+        <div class="ap-date"><b>${dd}</b><span>${esc(mm)}</span></div>
+        <div class="ap-main"><b class="ap-name">${esc(r.nama_merchant)}</b>
+          <div class="ap-meta">${k === 'TBR' ? `<span>${esc(r.kode_pj || '–')}</span><span>${esc(r.pengaju_nama || '–')}${r.pengaju_unit ? ` · ${esc(r.pengaju_unit)}` : ''}</span>` : `<span>${esc(r.nama_my || r.pengaju_nama || '–')}</span>${r.nip ? `<span>NIP ${esc(r.nip)}</span>` : ''}`}${r.jenis ? `<span>${esc(JENIS_LBL[r.jenis])}</span>` : ''}</div></div>
+        <div class="ap-dok"><span class="ap-ring" style="--p:${nd ? Math.round(nc / nd * 100) : 0}"></span><div><b>${num(nc)}/${num(nd)}</b><span>dok dicek</span></div></div>
+        <div class="ap-st">${cekChip(r)}${r.mid ? `<span class="ap-mid">MID ${esc(r.mid)}</span>` : ''}</div>
+        <button class="btn sm ap-open" type="button" data-id="${r.id}">Buka${ic('chev')}</button>
+      </article>`; }).join('')
+      : `<div class="ap-empty">${ic('inbox')}<div>${semua.length ? 'Tidak ada pengajuan di kelompok ini.' : f.q ? 'Tidak ada yang cocok dengan pencarian.' : (k === 'TBR' ? 'Belum ada aplikasi EDC dari TBR.' : 'Belum ada aplikasi EDC dari Marketing Yokke.')}</div></div>`;
+    $('#aI' + k).textContent = rows.length ? `${f.pg[k] * per + 1}–${Math.min(rows.length, f.pg[k] * per + per)} dari ${num(rows.length)}` : '';
     $(`[data-prev="${k}"]`).disabled = f.pg[k] === 0; $(`[data-next="${k}"]`).disabled = f.pg[k] >= pages - 1;
-    $('#gB' + k).querySelectorAll('tr[data-id]').forEach(tr => tr.onclick = () => formIncoming(state.incoming.find(r => r.id == tr.dataset.id)));
+    $('#aT' + k).querySelectorAll('[data-cek]').forEach(b => b.onclick = () => { f.cek[k] = b.dataset.cek; f.pg[k] = 0; drawGroup(k); });
+    $('#aL' + k).querySelectorAll('.ap-open').forEach(b => b.onclick = () => bukaCek(state.incoming.find(r => r.id == b.dataset.id)));
   };
   const draw = () => {
-    const all = state.incoming, rows = filtered();
-    const nP = all.filter(r => r.status === 'Diproses').length, nA = all.filter(r => r.status === 'Approve').length, nT = all.filter(r => r.status === 'Ditolak').length;
+    const all = state.incoming;
+    const nB = all.filter(r => !r.cek_status).length, nK = all.filter(r => r.cek_status === 'Dikembalikan').length, nS = all.filter(r => r.cek_status === 'Selesai').length;
     const nTBR = all.filter(r => r.sumber === 'TBR').length;
     $('#incKpi').innerHTML = kpi('inbox', '', 'Total pengajuan', num(all.length), `${num(nTBR)} TBR · ${num(all.length - nTBR)} MY`)
-      + kpi('clock', 'warn', 'Diproses', num(nP), 'menunggu MID')
-      + kpi('check', 'ok', 'Approve', num(nA), `${num(all.filter(r => r.mid).length)} sudah ada MID`)
-      + kpi('edc', 'y', 'Total EDC', num(all.reduce((a, r) => a + (r.jumlah_edc || 0), 0)), 'unit diajukan');
-    drawOverview(all, nP, nA, nT);
-    drawGroup('TBR', rows.filter(r => grupOf(r) === 'TBR'));
-    drawGroup('MY', rows.filter(r => grupOf(r) === 'MY'));
+      + kpi('clock', 'warn', 'Perlu dicek', num(nB), 'dokumen belum selesai dicek')
+      + kpi('swap', '', 'Dikembalikan', num(nK), 'menunggu perbaikan')
+      + kpi('check', 'ok', 'Selesai dicek', num(nS), `${num(all.filter(r => r.mid).length)} sudah ada MID`);
+    drawOverview(all, nB, nK, nS);
+    drawGroup('TBR'); drawGroup('MY');
   };
   $('#incQ').oninput = e => { f.q = e.target.value; f.pg = { TBR: 0, MY: 0 }; draw(); };
-  $('#incS').onchange = e => { f.status = e.target.value; f.pg = { TBR: 0, MY: 0 }; draw(); };
-  $('#incT').onchange = e => { f.tipe = e.target.value; f.pg = { TBR: 0, MY: 0 }; draw(); };
-  $('#view').querySelectorAll('[data-prev]').forEach(b => b.onclick = () => { f.pg[b.dataset.prev]--; draw(); });
-  $('#view').querySelectorAll('[data-next]').forEach(b => b.onclick = () => { f.pg[b.dataset.next]++; draw(); });
-  if ($('#incAdd')) $('#incAdd').onclick = () => formIncoming();
+  $('#view').querySelectorAll('[data-prev]').forEach(b => b.onclick = () => { f.pg[b.dataset.prev]--; drawGroup(b.dataset.prev); });
+  $('#view').querySelectorAll('[data-next]').forEach(b => b.onclick = () => { f.pg[b.dataset.next]++; drawGroup(b.dataset.next); });
   $('#incCsv').onclick = () => csvDownload('pengajuan-edc-yokke.csv',
-    ['Kelompok', 'Kode PJ', 'ADO', 'Kode Cabang', 'Sequence No', 'Refferal/Non', 'Tipe Merchant', 'Nama MY', 'NIP', 'Outbranch / Pengaju', 'Nama Merchant', 'Jenis', 'No Rekening', 'Jenis Usaha', 'Alamat', 'Jumlah EDC', 'Tanggal Masuk', 'Jam Masuk', 'Dokumen', 'Tanggal Report', 'Status', 'MID'],
-    filtered().map(r => ['Aplikasi EDC ' + grupOf(r), r.kode_pj, r.ado, r.kode_cabang, r.sequence_no, r.referral, r.tipe_merchant, r.nama_my, r.nip, r.pengaju_nama, r.nama_merchant, JENIS_LBL[r.jenis] || '', r.no_rek, r.jenis_usaha, r.alamat, r.jumlah_edc, r.tgl_masuk, String(r.jam_masuk || '').slice(0, 5), r.dokumen, r.tgl_report, r.status, r.mid]));
+    ['Kelompok', 'Kode PJ', 'ADO', 'Kode Cabang', 'Sequence No', 'Refferal/Non', 'Tipe Merchant', 'Nama MY', 'NIP', 'Outbranch / Pengaju', 'Nama Merchant', 'Jenis', 'No Rekening', 'Jenis Usaha', 'Alamat', 'Jumlah EDC', 'Tanggal Masuk', 'Jam Masuk', 'Pengecekan', 'Dicek oleh', 'Tanggal Report', 'Status', 'MID'],
+    state.incoming.filter(cocok).map(r => ['Aplikasi EDC ' + grupOf(r), r.kode_pj, r.ado, r.kode_cabang, r.sequence_no, r.referral, r.tipe_merchant, r.nama_my, r.nip, r.pengaju_nama, r.nama_merchant, JENIS_LBL[r.jenis] || '', r.no_rek, r.jenis_usaha, r.alamat, r.jumlah_edc, r.tgl_masuk, String(r.jam_masuk || '').slice(0, 5), CEK[cekKey(r)].t, r.cek_nama, r.tgl_report, r.status, r.mid]));
   draw();
 }
 
-function drawOverview(all, nP, nA, nT) {
+function drawOverview(all, nB, nK, nS) {
   const tot = all.length || 1;
-  const pP = nP / tot * 100, pA = nA / tot * 100;
-  const donut = all.length ? `conic-gradient(var(--ok) 0 ${pA}%, var(--warn) ${pA}% ${pA + pP}%, var(--bad) ${pA + pP}% 100%)` : 'conic-gradient(var(--line) 0 100%)';
-  const byTipe = TIPE.map(t => [t, all.filter(r => r.tipe_merchant === t).length]);
-  const mx = Math.max(1, ...byTipe.map(x => x[1]));
+  const pS = nS / tot * 100, pB = nB / tot * 100;
+  const donut = all.length ? `conic-gradient(var(--ok) 0 ${pS}%, var(--warn) ${pS}% ${pS + pB}%, var(--bad) ${pS + pB}% 100%)` : 'conic-gradient(var(--line) 0 100%)';
   const days = [...Array(7)].map((_, i) => { const d = new Date(Date.now() + 8 * 3600e3 - (6 - i) * 864e5).toISOString().slice(0, 10); return [d, all.filter(r => r.tgl_masuk === d).length]; });
   const md = Math.max(1, ...days.map(x => x[1]));
   const hari = d => new Date(d + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short' });
   $('#incOv').innerHTML = `
-  <div class="panel"><div class="ptitle"><h3>Status pengajuan</h3></div>
-    <div class="donut-wrap"><div class="donut" style="background:${donut}" role="img" aria-label="Approve ${nA}, Diproses ${nP}, Ditolak ${nT}"><i>${num(all.length)}<small>total</small></i></div>
-    <div class="legend"><div><span class="dot" style="background:var(--ok)"></span>Approve<b>${num(nA)}</b></div><div><span class="dot" style="background:var(--warn)"></span>Diproses<b>${num(nP)}</b></div><div><span class="dot" style="background:var(--bad)"></span>Ditolak<b>${num(nT)}</b></div></div></div></div>
-  <div class="panel"><div class="ptitle"><h3>Per tipe merchant</h3><small>jumlah pengajuan</small></div>
-    <div class="bars">${byTipe.map(([t, v]) => `<div class="bar"><span class="l">${esc(t)}</span><div class="t"><div class="f" style="width:${v / mx * 100}%"></div></div><span class="n">${num(v)}</span></div>`).join('')}</div></div>
+  <div class="panel"><div class="ptitle"><h3>Status pengecekan</h3></div>
+    <div class="donut-wrap"><div class="donut" style="background:${donut}" role="img" aria-label="Selesai ${nS}, Perlu dicek ${nB}, Dikembalikan ${nK}"><i>${num(all.length)}<small>total</small></i></div>
+    <div class="legend"><div><span class="dot" style="background:var(--warn)"></span>Perlu dicek<b>${num(nB)}</b></div><div><span class="dot" style="background:var(--bad)"></span>Dikembalikan<b>${num(nK)}</b></div><div><span class="dot" style="background:var(--ok)"></span>Selesai dicek<b>${num(nS)}</b></div></div></div></div>
   <div class="panel"><div class="ptitle"><h3>Masuk 7 hari terakhir</h3><small>per tanggal masuk</small></div>
     <div class="cols">${days.map(([d, v]) => `<div><b>${v || ''}</b><div class="c ${v ? '' : 'zero'}" style="height:${v ? Math.max(8, v / md * 80) : 3}px"></div><span>${hari(d)}</span></div>`).join('')}</div></div>`;
+}
+
+/* ================= PENGECEKAN DOKUMEN (ADMIN MTI) ================= */
+const TBR_FN = 'https://buylnejtpqwwaqjxecxy.supabase.co/functions/v1/dokumen-ke-yokke';
+const extOf = n => (String(n || '').split('?')[0].match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase() || '';
+const jenisFile = n => { const e = extOf(n); return e === 'pdf' ? 'pdf' : ['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(e) ? 'img' : 'lain'; };
+async function kirimKeTBR(incomingId, aksi, extra = {}) {
+  const { data: tiket, error } = await sb.rpc('buat_tiket_dok', { p_incoming: incomingId, p_aksi: aksi });
+  if (error || !tiket) throw new Error(error ? errText(error) : 'Tiket tidak bisa dibuat');
+  const r = await fetch(TBR_FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tiket, ...extra }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Dashboard TBR tidak bisa dihubungi');
+  return j;
+}
+let _zip = null;
+const pakaiZip = () => window.JSZip ? Promise.resolve() : (_zip || (_zip = new Promise((ok, gagal) => {
+  const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+  sc.onload = ok; sc.onerror = () => { _zip = null; sc.remove(); gagal(new Error('Pembuat ZIP gagal dimuat. Cek koneksi lalu coba lagi.')); }; document.head.appendChild(sc);
+})));
+const namaAman = s => String(s || '').replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 80);
+function simpanBlob(blob, nama) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nama; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+
+async function bukaCek(r) {
+  if (!r) return;
+  const root = $('#rvRoot');
+  const tutup = () => { root.innerHTML = ''; document.body.classList.remove('rv-open'); document.removeEventListener('keydown', esc1, true); viewIncoming(); };
+  const esc1 = e => { if (e.key === 'Escape' && !$('#modalRoot').innerHTML) tutup(); };
+  document.addEventListener('keydown', esc1, true);
+  document.body.classList.add('rv-open');
+  root.innerHTML = `<div class="rv" role="dialog" aria-modal="true" aria-label="Periksa dokumen ${esc(r.nama_merchant)}"><div class="rv-loading">${ic('file', 'lg')}<div>Membuka dokumen ${r.sumber === 'TBR' ? 'dari Dashboard TBR' : ''}…</div></div></div>`;
+  const tbr = r.sumber === 'TBR', sumber = tbr ? 'TBR' : 'MY', tujuan = tbr ? 'TBR' : 'MY';
+  let docs = [];
+  try {
+    if (tbr) {
+      const j = await kirimKeTBR(r.id, 'lihat');
+      docs = (j.dokumen || []).map(d => ({ id: d.id, kode: d.kode, nama: d.nama_file || d.kode, url: d.url }));
+    } else {
+      const { data: dd, error } = await sb.from('incoming_dok').select('*').eq('incoming_id', r.id).order('kode');
+      if (error) throw error;
+      const { data: su } = dd.length ? await sb.storage.from('dokumen-edc').createSignedUrls(dd.map(d => d.path), 3600) : { data: [] };
+      const byP = new Map((su || []).map(u => [u.path, u.signedUrl]));
+      docs = dd.map(d => ({ id: d.id, kode: d.kode, nama: d.nama_file || d.kode, url: byP.get(d.path) || null }));
+    }
+  } catch (e) {
+    root.innerHTML = `<div class="rv"><div class="rv-loading">${ic('info', 'lg')}<div><b>Dokumen tidak bisa dibuka.</b><div class="sub">${esc(e.message || errText(e))}</div></div><button class="btn" type="button" id="rvX">Kembali</button></div></div>`;
+    $('#rvX').onclick = tutup; return;
+  }
+  const { data: rv } = await sb.from('dok_review').select('*').eq('incoming_id', r.id).eq('sumber', sumber);
+  const rev = new Map((rv || []).map(x => [x.dok_id, x]));
+  docs.forEach((d, i) => { d.label = (DOK_LBL[d.kode] || d.kode) + (docs.filter(x => x.kode === d.kode).length > 1 ? ` ${docs.filter((x, j) => x.kode === d.kode && j <= i).length}` : ''); d.tipe = jenisFile(d.nama); });
+  const st = { mode: 1, pane: [docs[0]?.id ?? null, docs[1]?.id ?? docs[0]?.id ?? null], zoom: [1, 1], rot: [0, 0], aktif: 0 };
+  const selesai = () => docs.length && docs.every(d => rev.has(d.id));
+  const adaSalah = () => docs.some(d => rev.get(d.id)?.ok === false);
+  const info = [['Kode PJ', r.kode_pj], ['Outbranch', tbr ? [r.pengaju_nama, r.pengaju_unit].filter(Boolean).join(' · ') : null], ['Nama MY', !tbr ? [r.nama_my, r.nip && 'NIP ' + r.nip].filter(Boolean).join(' · ') : null],
+    ['Jenis', JENIS_LBL[r.jenis]], ['Izin usaha', r.jenis === 'perorangan' ? (r.izin === 'tidak' ? 'Tidak ada (Bapum)' : r.izin === 'ada' ? 'Ada (NIB/SKU)' : null) : null],
+    ['No. rekening', r.no_rek], ['Jenis usaha', r.jenis_usaha], ['Kode cabang', r.kode_cabang], ['Tipe merchant', r.tipe_merchant], ['Alamat', r.alamat], ['Catatan pengaju', r.catatan]].filter(x => x[1]);
+
+  root.innerHTML = `<div class="rv" role="dialog" aria-modal="true" aria-label="Periksa dokumen ${esc(r.nama_merchant)}">
+    <header class="rv-top">
+      <button class="rv-back" type="button" id="rvBack" aria-label="Kembali ke daftar">${ic('chev')}</button>
+      <div class="rv-title"><div class="rv-kicker"><span class="ap-mark ${tbr ? 'tbr' : 'my'}"></span>Aplikasi EDC ${tujuan}${r.kode_pj ? ` · ${esc(r.kode_pj)}` : ''}</div><h2>${esc(r.nama_merchant)}</h2></div>
+      <div class="rv-prog" id="rvProg"></div>
+      <button class="btn ghost sm" type="button" id="rvData">Data &amp; MID</button>
+    </header>
+    <div class="rv-body">
+      <aside class="rv-side">
+        <div class="rv-sec">Dokumen <span id="rvCount"></span></div>
+        <div class="rv-docs" id="rvDocs"></div>
+        <details class="rv-info"${info.length ? '' : ' hidden'}><summary>Data pengajuan</summary><dl>${info.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></details>
+      </aside>
+      <main class="rv-main">
+        <div class="rv-tools"><div class="seg" role="group" aria-label="Tampilan"><button type="button" data-mode="1">Satu dokumen</button><button type="button" data-mode="2">Bandingkan 2 dokumen</button></div><span class="rv-hint" id="rvHint"></span></div>
+        <div class="rv-panes" id="rvPanes"></div>
+      </main>
+    </div>
+    <footer class="rv-foot" id="rvFoot"></footer>
+  </div>`;
+  $('#rvBack').onclick = tutup;
+  $('#rvData').onclick = () => formIncoming(r);
+  root.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { st.mode = Number(b.dataset.mode); drawPanes(); });
+
+  const drawSide = () => {
+    const n = docs.filter(d => rev.has(d.id)).length;
+    $('#rvCount').textContent = `${n}/${docs.length}`;
+    $('#rvProg').innerHTML = `<div><b>${n} dari ${docs.length}</b> dokumen dicek</div><span class="rv-bar"><i style="width:${docs.length ? n / docs.length * 100 : 0}%"></i></span>`;
+    $('#rvDocs').innerHTML = docs.length ? docs.map(d => { const x = rev.get(d.id); const on = st.pane.slice(0, st.mode).includes(d.id);
+      return `<button type="button" class="rv-doc ${on ? 'on' : ''} ${x ? (x.ok ? 'ok' : 'bad') : ''}" data-doc="${d.id}">
+        <span class="rv-dot">${x ? ic(x.ok ? 'check' : 'x') : ''}</span>
+        <span class="rv-dl"><b>${esc(d.label)}</b><small>${esc(d.nama)}</small>${x && !x.ok ? `<em>${esc(x.reason || '')}</em>` : ''}</span></button>`; }).join('')
+      : `<div class="ap-empty">${ic('file')}<div>Tidak ada dokumen di pengajuan ini.</div></div>`;
+    $('#rvDocs').querySelectorAll('[data-doc]').forEach(b => b.onclick = () => { const id = Number(b.dataset.doc); st.pane[st.mode === 2 ? st.aktif : 0] = id; drawPanes(); });
+    drawFoot();
+  };
+  const viewer = (d, i) => {
+    if (!d) return `<div class="rv-none">${ic('file', 'lg')}<div>Pilih dokumen dari daftar.</div></div>`;
+    if (!d.url) return `<div class="rv-none">${ic('info', 'lg')}<div>File tidak ditemukan di penyimpanan.</div></div>`;
+    if (d.tipe === 'pdf') return `<iframe class="rv-frame" src="${esc(d.url)}#view=FitH" title="${esc(d.label)}"></iframe>`;
+    if (d.tipe === 'img') return `<div class="rv-imgbox"><img src="${esc(d.url)}" alt="${esc(d.label)}" style="transform:scale(${st.zoom[i]}) rotate(${st.rot[i]}deg)"></div>`;
+    return `<div class="rv-none">${ic('file', 'lg')}<div><b>Pratinjau tidak tersedia untuk file .${esc(extOf(d.nama) || '?')}</b><div class="sub">Unduh file untuk membukanya.</div></div><a class="btn ghost sm" href="${esc(d.url)}" target="_blank" rel="noopener">Buka file</a></div>`;
+  };
+  const drawPanes = () => {
+    root.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', Number(b.dataset.mode) === st.mode));
+    $('#rvHint').textContent = st.mode === 2 ? 'Klik panel kiri atau kanan, lalu pilih dokumen dari daftar.' : '';
+    const panes = st.mode === 2 ? [0, 1] : [0];
+    $('#rvPanes').className = `rv-panes m${st.mode}`;
+    $('#rvPanes').innerHTML = panes.map(i => { const d = docs.find(x => x.id === st.pane[i]); const x = d && rev.get(d.id);
+      return `<section class="rv-pane ${st.mode === 2 && st.aktif === i ? 'aktif' : ''}" data-pane="${i}">
+        <div class="rv-ph">
+          <select aria-label="Pilih dokumen panel ${i + 1}" data-sel="${i}">${docs.map(o => `<option value="${o.id}" ${o.id === st.pane[i] ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select>
+          ${d && d.tipe === 'img' ? `<button class="ib" type="button" data-z="${i}" data-v="-1" aria-label="Perkecil">−</button><button class="ib" type="button" data-z="${i}" data-v="1" aria-label="Perbesar">+</button><button class="ib" type="button" data-r="${i}" aria-label="Putar">⟳</button>` : ''}
+          ${d && d.url ? `<a class="ib" href="${esc(d.url)}" target="_blank" rel="noopener" aria-label="Buka di tab baru" title="Buka di tab baru">${ic('ext')}</a>` : ''}
+        </div>
+        <div class="rv-view">${viewer(d, i)}</div>
+        ${d ? `<div class="rv-rev ${x ? (x.ok ? 'ok' : 'bad') : ''}">
+          <div class="rv-rq"><span>${esc(d.label)}</span><div class="rv-btns"><button type="button" class="okb ${x?.ok ? 'on' : ''}" data-ok="${d.id}">${ic('check')}Sesuai</button><button type="button" class="badb ${x && !x.ok ? 'on' : ''}" data-bad="${d.id}">${ic('x')}Perlu perbaikan</button></div></div>
+          <div class="rv-why ${x && !x.ok ? '' : 'hidden'}" data-why="${d.id}"><input type="text" maxlength="500" placeholder="Tulis alasan, misalnya: foto KTP buram, NIB tidak sesuai nama usaha" value="${esc(x && !x.ok ? x.reason || '' : '')}" aria-label="Alasan ${esc(d.label)}"><button class="btn sm" type="button" data-save="${d.id}">Simpan alasan</button></div>
+        </div>` : ''}
+      </section>`; }).join('');
+    $('#rvPanes').querySelectorAll('[data-pane]').forEach(p => p.addEventListener('mousedown', () => { if (st.mode === 2 && st.aktif !== Number(p.dataset.pane)) { st.aktif = Number(p.dataset.pane); $('#rvPanes').querySelectorAll('.rv-pane').forEach(q => q.classList.toggle('aktif', q === p)); } }));
+    $('#rvPanes').querySelectorAll('[data-sel]').forEach(s => s.onchange = () => { st.pane[Number(s.dataset.sel)] = Number(s.value); st.zoom[Number(s.dataset.sel)] = 1; st.rot[Number(s.dataset.sel)] = 0; drawPanes(); });
+    $('#rvPanes').querySelectorAll('[data-z]').forEach(b => b.onclick = () => { const i = Number(b.dataset.z); st.zoom[i] = Math.min(4, Math.max(.5, st.zoom[i] + Number(b.dataset.v) * .25)); drawPanes(); });
+    $('#rvPanes').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const i = Number(b.dataset.r); st.rot[i] = (st.rot[i] + 90) % 360; drawPanes(); });
+    $('#rvPanes').querySelectorAll('[data-ok]').forEach(b => b.onclick = () => simpanRev(Number(b.dataset.ok), true, null));
+    $('#rvPanes').querySelectorAll('[data-bad]').forEach(b => b.onclick = () => { const w = $(`[data-why="${b.dataset.bad}"]`); w.classList.remove('hidden'); w.querySelector('input').focus(); });
+    $('#rvPanes').querySelectorAll('[data-save]').forEach(b => b.onclick = () => { const v = $(`[data-why="${b.dataset.save}"] input`).value.trim(); if (!v) return toast('Tulis alasan dulu.', true); simpanRev(Number(b.dataset.save), false, v); });
+    $('#rvPanes').querySelectorAll('[data-why] input').forEach(inp => inp.onkeydown = e => { if (e.key === 'Enter') inp.parentElement.querySelector('[data-save]').click(); });
+    drawSide();
+  };
+  const terkunci = () => !!r.cek_status;
+  const simpanRev = async (id, ok, reason) => {
+    if (terkunci()) return toast('Pengecekan sudah diakhiri. Klik "Buka lagi pengecekan" untuk mengubah.', true);
+    const d = docs.find(x => x.id === id);
+    const { data: row, error } = await sb.from('dok_review').upsert({ incoming_id: r.id, sumber, dok_id: id, kode: d.kode, ok, reason }, { onConflict: 'incoming_id,sumber,dok_id' }).select().single();
+    if (error) return toast(errText(error), true);
+    rev.set(id, row);
+    const next = ok && st.mode === 1 ? docs.find(x => !rev.has(x.id)) : null;
+    if (next) st.pane[0] = next.id;
+    drawPanes();
+  };
+  const unduh = async mode => {
+    const ada = docs.filter(d => d.url);
+    if (!ada.length) return toast('Tidak ada file untuk diunduh.', true);
+    const dasar = namaAman(`${r.kode_pj || 'MY-' + r.id} ${r.nama_merchant}`);
+    toast(`Mengunduh ${ada.length} dokumen…`);
+    try {
+      if (mode === 'zip') await pakaiZip();
+      const zip = mode === 'zip' ? new JSZip() : null;
+      for (const [i, d] of ada.entries()) {
+        const res = await fetch(d.url); if (!res.ok) throw new Error(`Gagal mengunduh ${d.label}`);
+        const blob = await res.blob(); const nama = `${String(i + 1).padStart(2, '0')} ${namaAman(d.label)}.${extOf(d.nama) || 'pdf'}`;
+        if (zip) zip.file(nama, blob); else { simpanBlob(blob, `${dasar} - ${nama}`); await new Promise(z => setTimeout(z, 400)); }
+      }
+      if (zip) simpanBlob(await zip.generateAsync({ type: 'blob' }), `${dasar}.zip`);
+      toast('Unduhan selesai');
+    } catch (e) { toast(e.message || 'Unduhan gagal', true); }
+  };
+  const akhiri = async (hasil, unduhMode) => {
+    const catatan = ($('#rvNote')?.value || '').trim();
+    if (hasil === 'Dikembalikan' && !adaSalah()) return toast('Tandai dulu dokumen yang perlu diperbaiki beserta alasannya.', true);
+    if (hasil === 'Selesai' && adaSalah() && !confirm('Masih ada dokumen yang ditandai "Perlu perbaikan". Tetap tandai Selesai?')) return;
+    if (hasil === 'Dikembalikan' && !confirm(`Kembalikan pengajuan ini ke ${tujuan}? ${tbr ? 'Outbranch' : 'Marketing'} akan melihat alasan tiap dokumen.`)) return;
+    const btns = $('#rvFoot').querySelectorAll('button'); btns.forEach(b => b.disabled = true);
+    try {
+      if (tbr) await kirimKeTBR(r.id, hasil === 'Dikembalikan' ? 'kembalikan' : 'selesai', { catatan, ulasan: docs.filter(d => rev.has(d.id)).map(d => ({ id: d.id, ok: rev.get(d.id).ok, reason: rev.get(d.id).reason })) });
+      const { error } = await sb.rpc('akhiri_cek', { p_incoming: r.id, p_hasil: hasil, p_catatan: catatan || null });
+      if (error) throw new Error(errText(error));
+      Object.assign(r, { cek_status: hasil, cek_nama: state.profile.nama, cek_at: new Date().toISOString(), cek_catatan: catatan || null });
+      toast(hasil === 'Dikembalikan' ? `Dikembalikan ke ${tujuan}` : 'Pengecekan selesai');
+      drawFoot();
+      if (unduhMode) unduh(unduhMode);
+    } catch (e) { toast(e.message, true); btns.forEach(b => b.disabled = false); }
+  };
+  const drawFoot = () => {
+    const foot = $('#rvFoot');
+    root.querySelector('.rv')?.classList.toggle('locked', !!r.cek_status);
+    if (r.cek_status) {
+      foot.innerHTML = `<div class="rv-done ${r.cek_status === 'Selesai' ? 'ok' : 'bad'}">${ic(r.cek_status === 'Selesai' ? 'check' : 'swap')}<div><b>${r.cek_status === 'Selesai' ? 'Selesai dicek' : `Dikembalikan ke ${tujuan}`}</b><span>${esc(r.cek_nama || '')}${r.cek_at ? `, ${fmtWaktu(r.cek_at)}` : ''}${r.cek_catatan ? ` · ${esc(r.cek_catatan)}` : ''}</span></div></div>
+        <div class="rv-act"><button class="btn ghost" type="button" id="rvReopen">Buka lagi pengecekan</button>${r.cek_status === 'Selesai' ? `<button class="btn ghost" type="button" id="rvSep">${ic('down')}Download per file</button><button class="btn" type="button" id="rvZip">${ic('down')}Download ZIP</button>` : ''}</div>`;
+      $('#rvReopen').onclick = async () => {
+        if (!confirm(tbr && r.cek_status === 'Dikembalikan' ? 'Buka lagi pengecekan? Status di Dashboard TBR tetap Dikembalikan sampai outbranch mengirim ulang.' : 'Buka lagi pengecekan untuk mengubah hasilnya?')) return;
+        const { error } = await sb.rpc('akhiri_cek', { p_incoming: r.id, p_hasil: null }); if (error) return toast(errText(error), true);
+        r.cek_status = null; drawPanes();
+      };
+      if ($('#rvZip')) { $('#rvZip').onclick = () => unduh('zip'); $('#rvSep').onclick = () => unduh('pisah'); }
+      return;
+    }
+    const n = docs.filter(d => rev.has(d.id)).length;
+    foot.innerHTML = `<input id="rvNote" maxlength="1000" placeholder="Catatan untuk ${tbr ? 'outbranch' : 'marketing'} (opsional)" aria-label="Catatan pengecekan" value="${esc(foot.querySelector('#rvNote')?.value || '')}">
+      <div class="rv-act">${selesai() ? `<button class="btn danger" type="button" id="rvBalik">${ic('swap')}Dikembalikan ke ${tujuan}</button>
+        <div class="split"><button class="btn" type="button" id="rvSelesai">${ic('check')}Selesai</button><button class="btn split-t" type="button" id="rvMenu" aria-haspopup="menu" aria-expanded="false" aria-label="Pilihan unduhan">${ic('chev')}</button>
+          <div class="menu hidden" role="menu" id="rvMenuBox"><button type="button" role="menuitem" data-dl="zip">${ic('down')}Selesai &amp; Download ZIP dokumen</button><button type="button" role="menuitem" data-dl="pisah">${ic('down')}Selesai &amp; Download terpisah per file</button><button type="button" role="menuitem" data-dl="">${ic('check')}Selesai tanpa download</button></div></div>`
+        : `<span class="rv-wait">${ic('info')}Cek semua dokumen dulu (${n}/${docs.length}). Tombol Selesai dan Dikembalikan muncul setelah semua dokumen dicek.</span>`}</div>`;
+    if (!selesai()) return;
+    $('#rvBalik').onclick = () => akhiri('Dikembalikan');
+    $('#rvSelesai').onclick = () => akhiri('Selesai', 'zip');
+    const box = $('#rvMenuBox');
+    $('#rvMenu').onclick = e => { e.stopPropagation(); box.classList.toggle('hidden'); $('#rvMenu').setAttribute('aria-expanded', String(!box.classList.contains('hidden'))); };
+    box.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => { box.classList.add('hidden'); akhiri('Selesai', b.dataset.dl || null); });
+    document.addEventListener('click', () => box.classList.add('hidden'), { once: true });
+  };
+  drawPanes();
 }
 
 /* ---- dokumen ---- */
@@ -1107,7 +1456,7 @@ async function viewMyPengajuan() {
       <span><b>${esc(r.nama_merchant)}</b><span class="c-meta sub">${fmtTgl(r.tgl_masuk)}, ${esc(String(r.jam_masuk || '').slice(0, 5))} · ${esc(JENIS_LBL[r.jenis] || '–')} · ${num(r.jumlah_edc)} EDC</span></span>
       <span class="c-meta">${esc(r.tipe_merchant || '–')}</span>
       <span class="c-dok dk ${have < need.length ? 'kurang' : ''}">${have}/${need.length} dok</span>
-      <span class="c-st">${pillStatus(r.status)}</span>
+      <span class="c-st">${r.cek_status === 'Dikembalikan' ? '<span class="pill tolak">Perlu diperbaiki</span>' : r.cek_status === 'Selesai' ? '<span class="pill approve">Dokumen OK</span>' : pillStatus(r.status)}</span>
       <span class="c-mid">${esc(r.mid || '–')}</span>
       <span class="c-go">${ic('chev')}</span></button>`; }).join('')}</div>`
     : `<div class="empty">${ic('inbox')}<div>Belum ada pengajuan. Ajukan EDC pertama untuk merchant kamu.</div><button class="btn" type="button" id="myAdd2" style="margin-top:14px">${ic('plus')}Ajukan EDC</button></div>`}
@@ -1118,14 +1467,18 @@ async function viewMyPengajuan() {
   $('#view').querySelectorAll('.row[data-id]').forEach(tr => tr.onclick = () => formPengajuanMY(all.find(r => r.id == tr.dataset.id)));
 }
 
-function formPengajuanMY(r) {
-  const edit = !r || r.status === 'Diproses';
+async function formPengajuanMY(r) {
+  const edit = !r || (r.status === 'Diproses' && r.cek_status !== 'Selesai');
+  let ulas = new Map();
+  if (r) { const { data: rv } = await sb.from('dok_review').select('dok_id,ok,reason,oleh_nama').eq('incoming_id', r.id).eq('sumber', 'MY'); ulas = new Map((rv || []).map(x => [x.dok_id, x])); }
   const dis = edit ? '' : 'disabled';
   const my = state.masterMY.find(m => m.id === (r ? r.my_id : state.profile.my_id));
   const docs = r ? (r.incoming_dok || []) : [];
   const picked = {};
   modal(`<div class="mh"><h3>${r ? 'Pengajuan EDC' : 'Ajukan EDC'}</h3><button class="x" data-close type="button" aria-label="Tutup">${ic('x')}</button></div>
-  ${r ? `<div class="note" style="margin:16px 24px 0">${ic('info')}<div>Status: ${pillStatus(r.status)}${r.mid ? ` · MID <b>${esc(r.mid)}</b>` : ''}${edit ? ' · Data dan dokumen masih bisa dilengkapi selama status Diproses.' : ''}</div></div>` : ''}
+  ${r?.cek_status === 'Dikembalikan' ? `<div class="note bad" style="margin:16px 24px 0">${ic('swap')}<div><b>Dikembalikan oleh Admin MTI${r.cek_nama ? ` (${esc(r.cek_nama)})` : ''}.</b> Perbaiki dokumen yang ditandai merah, lalu klik Kirim ulang.${r.cek_catatan ? `<div class="sub" style="margin-top:4px">Catatan: ${esc(r.cek_catatan)}</div>` : ''}</div></div>`
+    : r?.cek_status === 'Selesai' ? `<div class="note ok" style="margin:16px 24px 0">${ic('check')}<div><b>Dokumen sudah selesai dicek Admin MTI.</b>${r.mid ? ` MID <b>${esc(r.mid)}</b>` : ' Tinggal menunggu MID.'}</div></div>`
+    : r ? `<div class="note" style="margin:16px 24px 0">${ic('info')}<div>Status: ${pillStatus(r.status)}${r.mid ? ` · MID <b>${esc(r.mid)}</b>` : ''}${edit ? ' · Data dan dokumen masih bisa dilengkapi selama belum dicek.' : ''}</div></div>` : ''}
   <form id="fMY2"><div class="mb"><div class="grid2">
     <div class="sec full">Marketing Yokke</div>
     <div><label>Nama MY <span class="lock">Otomatis</span></label><input value="${esc(my?.nama || 'Belum ditautkan')}" disabled></div>
@@ -1147,7 +1500,7 @@ function formPengajuanMY(r) {
     <div class="full"><label for="pCat">Catatan</label><textarea id="pCat" maxlength="500" ${dis}>${esc(r?.catatan)}</textarea></div>
   </div></div>
   <div class="mf">${r && edit ? '<button class="btn danger" type="button" id="pDel">Batalkan pengajuan</button>' : ''}
-  <div class="r"><button class="btn ghost" type="button" data-close>${edit ? 'Batal' : 'Tutup'}</button>${edit ? `<button class="btn" type="submit" id="pSubmit">${r ? 'Simpan' : 'Kirim pengajuan'}</button>` : ''}</div></div></form>`);
+  <div class="r"><button class="btn ghost" type="button" data-close>${edit ? 'Batal' : 'Tutup'}</button>${edit ? `<button class="btn" type="submit" id="pSubmit">${!r ? 'Kirim pengajuan' : r.cek_status === 'Dikembalikan' ? 'Kirim ulang' : 'Simpan'}</button>` : ''}</div></div></form>`);
   const drawSlots = () => {
     const jenis = $('#pJenis').value, izin = $('#pIzin').value;
     $('#pIzinWrap').classList.toggle('hidden', jenis !== 'perorangan');
@@ -1155,7 +1508,7 @@ function formPengajuanMY(r) {
     $('#pSlots').innerHTML = slots.map(k => {
       const ada = docs.filter(d => d.kode === k);
       return `<div class="slot"><div><b>${esc(DOK_LBL[k])}</b>${k === 'lainnya' ? ' <span class="muted">(opsional)</span>' : ' <span class="req">*</span>'}
-        ${ada.length ? ada.map(d => `<div class="file-ok">${ic('check')}<span>${esc(d.nama_file || 'dokumen')}</span><button class="linkbtn" type="button" data-path="${esc(d.path)}">Lihat</button></div>`).join('') : (picked[k] ? '' : '<div class="sub">Belum ada file</div>')}
+        ${ada.length ? ada.map(d => { const u = ulas.get(d.id); return `<div class="file-ok">${ic('check')}<span>${esc(d.nama_file || 'dokumen')}</span><button class="linkbtn" type="button" data-path="${esc(d.path)}">Lihat</button></div>${u ? (u.ok ? '<div class="ulas ok">Sesuai menurut Admin MTI</div>' : `<div class="ulas bad">Perlu perbaikan: ${esc(u.reason || '')}</div>`) : ''}`; }).join('') : (picked[k] ? '' : '<div class="sub">Belum ada file</div>')}
         ${picked[k] ? `<div class="file-new">${ic('up')}<span>${esc(picked[k].name)}</span></div>` : ''}</div>
         ${edit ? `<label class="btn ghost sm filebtn">${ada.length || picked[k] ? 'Ganti' : 'Pilih file'}<input type="file" data-k="${k}" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="hidden"></label>` : ''}</div>`;
     }).join('');
@@ -1199,7 +1552,7 @@ function formPengajuanMY(r) {
       } catch (err) { gagal.push(DOK_LBL[k]); }
     }
     if (gagal.length) { await sb.from('incoming').update({ dokumen: 'Belum Lengkap' }).eq('id', id); closeModal(); viewIncoming(); return toast('Pengajuan tersimpan, tapi dokumen gagal diupload: ' + gagal.join(', ') + '. Buka lagi pengajuannya untuk mengulang.', true); }
-    closeModal(); toast(r ? 'Pengajuan diperbarui' : 'Pengajuan EDC terkirim ke Dashboard Yokke'); viewIncoming();
+    closeModal(); toast(!r ? 'Pengajuan EDC terkirim ke Dashboard Yokke' : r.cek_status === 'Dikembalikan' ? 'Pengajuan dikirim ulang ke Admin MTI' : 'Pengajuan diperbarui'); viewIncoming();
   };
 }
 
