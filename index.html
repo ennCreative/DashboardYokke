@@ -281,6 +281,23 @@ th.r,td.r{text-align:right}
 .ia-tbl tr.saya td{background:var(--brand-50)}
 .ia-tbl tr.saya .ia-av{background:var(--brand);color:var(--navy)}
 tr.saya td{background:var(--brand-50)}
+.auth-lupa{text-align:center;margin-top:16px}
+.pw-field{display:flex;gap:8px;align-items:center}
+.pw-field input{flex:1}
+.pw-eye{border:1px solid #D5DDE2;background:#fff;border-radius:9px;padding:9px 11px;cursor:pointer;color:var(--body);display:grid;place-items:center}
+.pw-done{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:6px}
+.pw-done div{background:#fff;padding:12px 14px}
+.pw-done span{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.pw-done b{font-size:17px;font-weight:800;letter-spacing:.01em;word-break:break-all}
+.rq{margin-bottom:16px;border-color:#F1D9A8;background:#FFFCF5}
+.rq-list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;background:#fff}
+.rq-item{display:flex;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid var(--line-2)}
+.rq-item:first-child{border-top:0}
+.rq-who{flex:1;min-width:0}
+.rq-cat{margin-top:4px;font-size:13px;color:var(--body);background:var(--bg);border-radius:6px;padding:4px 8px;display:inline-block}
+.rq-act{display:flex;gap:8px;flex:none}
+.nav button.ext .nl::after{content:" ↗";font-size:12px;opacity:.6}
+#btnTbrMe{display:none}
 tr.saya td:first-child{box-shadow:inset 3px 0 0 var(--brand)}
 tfoot td{background:#FAFBFB;border-top:1px solid var(--line)}
 .livin-frame{border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:#0B1A3A;height:calc(100vh - 210px);min-height:640px}
@@ -368,6 +385,11 @@ tfoot td{background:#FAFBFB;border-top:1px solid var(--line)}
   .nav .badge{position:absolute;top:3px;left:calc(50% + 6px);margin:0;padding:0 6px;font-size:10.5px}
   .me{margin:0;padding:0;border:0}
   .me .who span{display:none}
+  .nav button.ext{display:none}
+  #btnTbrMe:not(.hidden){display:grid}
+  .rq-item{flex-wrap:wrap}
+  .rq-act{width:100%;justify-content:flex-end}
+  .pw-done{grid-template-columns:1fr}
   .me .who b{max-width:130px}
   .topbar{display:none}
   #view{padding:22px 16px calc(96px + env(safe-area-inset-bottom))}
@@ -448,6 +470,14 @@ tfoot td{background:#FAFBFB;border-top:1px solid var(--line)}
         <label for="mUser">Username</label><input id="mUser" autocomplete="username" required placeholder="contoh: endri">
         <label for="mPass">Password</label><input id="mPass" type="password" autocomplete="current-password" required placeholder="••••••••">
         <button class="btn block" type="submit">Masuk</button>
+        <div class="auth-lupa"><button class="linkbtn" type="button" id="btnLupa">Lupa password?</button></div>
+      </form>
+      <form id="fLupa" class="hidden">
+        <label for="lUser">Username</label><input id="lUser" required autocomplete="username" maxlength="30" placeholder="username akunmu">
+        <label for="lCat">Pesan untuk Admin Raja</label><input id="lCat" maxlength="300" placeholder="contoh: kirim password baru ke WA 08xx">
+        <div class="hint">Tidak wajib. Admin Raja akan memberimu password sementara.</div>
+        <button class="btn block" type="submit">Kirim permintaan reset</button>
+        <div class="auth-lupa"><button class="linkbtn" type="button" id="btnKembali">Kembali ke halaman masuk</button></div>
       </form>
       <form id="fDaftar" class="hidden">
         <label for="dNama">Nama pegawai</label><input id="dNama" required maxlength="100">
@@ -486,7 +516,7 @@ tfoot td{background:#FAFBFB;border-top:1px solid var(--line)}
     <div class="brand"><div><img src="logo-yokke.png" alt="Logo Yokke"><small>Dashboard · ADO Denpasar</small></div></div>
     <div class="nav-label">Menu</div>
     <nav class="nav" id="nav"></nav>
-    <div class="me"><div class="avatar" id="meAv"></div><div class="who"><b id="meNama"></b><span id="meRole"></span></div><button id="btnOut" type="button" aria-label="Keluar" title="Keluar"><svg class="ic"><use href="#i-logout"/></svg></button></div>
+    <div class="me"><div class="avatar" id="meAv"></div><div class="who"><b id="meNama"></b><span id="meRole"></span></div><button id="btnTbrMe" class="hidden" type="button" aria-label="Buka Dashboard TBR" title="Buka Dashboard TBR"><svg class="ic"><use href="#i-ext"/></svg></button><button id="btnPw" type="button" aria-label="Ganti password" title="Ganti password"><svg class="ic"><use href="#i-key"/></svg></button><button id="btnOut" type="button" aria-label="Keluar" title="Keluar"><svg class="ic"><use href="#i-logout"/></svg></button></div>
   </aside>
   <div class="main">
     <header class="topbar"><div class="crumb">Dashboard Yokke / <b id="crumb"></b></div><div class="today"><svg class="ic"><use href="#i-cal"/></svg><span id="today"></span></div></header>
@@ -502,6 +532,9 @@ tfoot td{background:#FAFBFB;border-top:1px solid var(--line)}
   <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></symbol>
   <symbol id="i-id" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6.5 16a3 3 0 0 1 5 0M14 10h4M14 14h3"/></symbol>
   <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.6"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-3"/><path d="M9 12h12M18 9l3 3-3 3"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -561,8 +594,25 @@ function csvDownload(name, headers, rows) {
 }
 
 /* ================= AUTH ================= */
-$('#tabMasuk').onclick = () => { $('#authTitle').textContent = 'Selamat datang'; $('#authSub').textContent = 'Masuk dengan username dan password akunmu.'; $('#tabMasuk').classList.add('on'); $('#tabDaftar').classList.remove('on'); $('#fMasuk').classList.remove('hidden'); $('#fDaftar').classList.add('hidden'); $('#authMsg').innerHTML = ''; };
-$('#tabDaftar').onclick = () => { $('#authTitle').textContent = 'Buat akun baru'; $('#authSub').textContent = 'Akun aktif setelah Admin Raja memberi role.'; $('#tabDaftar').classList.add('on'); $('#tabMasuk').classList.remove('on'); $('#fDaftar').classList.remove('hidden'); $('#fMasuk').classList.add('hidden'); $('#authMsg').innerHTML = ''; };
+$('#tabMasuk').onclick = () => { $('#authTitle').textContent = 'Selamat datang'; $('#authSub').textContent = 'Masuk dengan username dan password akunmu.'; $('#tabMasuk').classList.add('on'); $('#tabDaftar').classList.remove('on'); $('#fMasuk').classList.remove('hidden'); $('#fDaftar').classList.add('hidden'); $('#fLupa').classList.add('hidden'); $('.auth-card .tabs').classList.remove('hidden'); $('#authMsg').innerHTML = ''; };
+$('#tabDaftar').onclick = () => { $('#authTitle').textContent = 'Buat akun baru'; $('#authSub').textContent = 'Akun aktif setelah Admin Raja memberi role.'; $('#tabDaftar').classList.add('on'); $('#tabMasuk').classList.remove('on'); $('#fDaftar').classList.remove('hidden'); $('#fMasuk').classList.add('hidden'); $('#fLupa').classList.add('hidden'); $('#authMsg').innerHTML = ''; };
+$('#btnLupa').onclick = () => {
+  $('#authTitle').textContent = 'Lupa password'; $('#authSub').textContent = 'Kirim permintaan ke Admin Raja. Kamu akan diberi password sementara, lalu diminta membuat password baru saat masuk.';
+  $('.auth-card .tabs').classList.add('hidden'); $('#fMasuk').classList.add('hidden'); $('#fLupa').classList.remove('hidden'); $('#authMsg').innerHTML = '';
+  $('#lUser').value = $('#mUser').value.trim(); $('#lUser').focus();
+};
+$('#btnKembali').onclick = () => $('#tabMasuk').click();
+$('#fLupa').onsubmit = async e => {
+  e.preventDefault();
+  const u = normUser($('#lUser').value);
+  if (!/^[a-z0-9._]{3,30}$/.test(u)) return authMsg('Tulis username akunmu: huruf kecil, angka, titik atau garis bawah.');
+  const btn = e.submitter; btn.disabled = true;
+  const { error } = await sb.rpc('minta_reset_password', { p_username: u, p_catatan: $('#lCat').value.trim() || null });
+  btn.disabled = false;
+  if (error) return authMsg(errText(error));
+  $('#fLupa').reset(); $('#mUser').value = u;
+  authMsg('Permintaan terkirim ke Admin Raja. Setelah kamu menerima password sementara, masuk seperti biasa lalu buat password baru.', true);
+};
 const authMsg = (t, ok) => $('#authMsg').innerHTML = `<div class="msg ${ok ? 'ok' : 'err'}">${esc(t)}</div>`;
 const normUser = u => u.trim().toLowerCase();
 
@@ -594,6 +644,42 @@ $('#fDaftar').onsubmit = async e => {
 };
 async function keluar() { await sb.auth.signOut(); state.profile = null; showOnly('auth'); }
 $('#btnOut').onclick = keluar; $('#pendOut').onclick = keluar;
+$('#btnPw').onclick = () => formGantiPw(false);
+$('#btnTbrMe').onclick = () => bukaTBR();
+
+const TBR_URL = 'https://enncreative.github.io/tbrsebelas/';
+async function bukaTBR() {
+  const w = window.open('', '_blank');
+  if (w) w.document.write('<p style="font:16px system-ui,sans-serif;padding:24px;color:#062B3D">Membuka Dashboard TBR…</p>');
+  const { data, error } = await sb.rpc('buat_tiket_tbr');
+  if (error || !data) { if (w) w.close(); return toast(error ? errText(error) : 'Tiket masuk tidak bisa dibuat.', true); }
+  const url = `${TBR_URL}?yokke=${encodeURIComponent(data)}`;
+  if (w) { w.opener = null; w.location.replace(url); } else location.href = url;
+}
+
+function formGantiPw(wajib) {
+  modal(`<div class="mh"><h3>${wajib ? 'Buat password baru' : 'Ganti password'}</h3>${wajib ? '' : `<button class="x" data-close type="button" aria-label="Tutup">${ic('x')}</button>`}</div>
+  ${wajib ? `<div class="note" style="margin:16px 26px 0">${ic('info')}Kamu masuk dengan password sementara dari Admin Raja. Buat password barumu dulu sebelum melanjutkan.</div>` : ''}
+  <form id="fPw"><div class="mb">
+    <label for="pw1">Password baru</label><div class="pw-field"><input id="pw1" type="password" minlength="6" maxlength="72" required autocomplete="new-password"><button class="pw-eye" type="button" aria-label="Tampilkan password">${ic('eye')}</button></div>
+    <div class="hint">Minimal 6 karakter.</div>
+    <label for="pw2">Ulangi password baru</label><input id="pw2" type="password" minlength="6" maxlength="72" required autocomplete="new-password">
+  </div><div class="mf">${wajib ? '<button class="btn ghost" type="button" id="pwOut">Keluar</button>' : ''}<div class="r">${wajib ? '' : '<button class="btn ghost" type="button" data-close>Batal</button>'}<button class="btn" type="submit">Simpan password</button></div></div></form>`, { kunci: wajib });
+  $('.pw-eye').onclick = () => { const t = $('#pw1').type === 'password' ? 'text' : 'password'; $('#pw1').type = t; $('#pw2').type = t; };
+  if ($('#pwOut')) $('#pwOut').onclick = () => { closeModal(true); keluar(); };
+  $('#fPw').onsubmit = async e => {
+    e.preventDefault();
+    const a = $('#pw1').value, b = $('#pw2').value;
+    if (a.length < 6) return toast('Password minimal 6 karakter.', true);
+    if (a !== b) return toast('Kedua password belum sama.', true);
+    const btn = e.submitter; btn.disabled = true;
+    const { error } = await sb.auth.updateUser({ password: a });
+    if (error) { btn.disabled = false; return toast(/different|same/i.test(error.message) ? 'Password baru harus berbeda dari password sementara.' : errText(error), true); }
+    await sb.rpc('selesai_ganti_password');
+    state.profile.harus_ganti_pw = false;
+    closeModal(true); toast('Password tersimpan');
+  };
+}
 
 async function boot() {
   const { data: { session } } = await sb.auth.getSession();
@@ -609,8 +695,10 @@ async function boot() {
   $('#meNama').textContent = p.nama; $('#meRole').textContent = ROLE_LABEL[p.role]; $('#meAv').textContent = initials(p.nama);
   $('#today').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Makassar' });
   showOnly('app');
+  $('#btnTbrMe').classList.toggle('hidden', p.role !== 'raja');
   await loadMasterMY();
   go(state.menu);
+  if (p.harus_ganti_pw) formGantiPw(true);
 }
 
 /* ================= NAVIGASI ================= */
@@ -618,18 +706,21 @@ function menus() {
   if (can('marketing')) return [['incoming', 'Pengajuan EDC', 'inbox', '', 'Pengajuan'], ['ajukan', 'Ajukan EDC', 'plus', '', 'Ajukan'], ['staging', 'Stagging EDC', 'file', '', 'Stagging']];
   const m = [['incoming', 'Pengajuan EDC', 'inbox', '', 'Pengajuan'], ['staging', 'Stagging EDC', 'file', '', 'Stagging'], ['livin', 'Akuisisi Livin’ Food', 'chart', '', 'Livin’'], ['info', 'Info Change', 'swap', '', 'Info']];
   if (can('raja', 'mti')) m.push(['my', 'Master Nama MY', 'id', 'Admin', 'Nama MY']);
-  if (can('raja')) m.push(['users', 'Pengguna', 'users', 'Admin', 'Pengguna']);
+  if (can('raja')) m.push(['users', 'Pengguna', 'users', 'Admin', 'Pengguna'], ['tbr', 'Dashboard TBR', 'ext', 'Admin', 'TBR']);
   return m;
 }
 async function renderNav() {
   let pend = 0;
-  if (can('raja')) { const { count } = await sb.from('profiles').select('id', { count: 'exact', head: true }).eq('status', 'menunggu'); pend = count || 0; }
+  if (can('raja')) {
+    const [a, b] = await Promise.all([sb.from('profiles').select('id', { count: 'exact', head: true }).eq('status', 'menunggu'), sb.from('reset_password').select('id', { count: 'exact', head: true }).eq('status', 'menunggu')]);
+    pend = (a.count || 0) + (b.count || 0);
+  }
   let lastG = '';
-  $('#nav').innerHTML = menus().map(([k, t, icon, g, pendek]) => { const lab = g && g !== lastG ? `<div class="nav-label">${g}</div>` : ''; lastG = g || lastG; return `${lab}<button type="button" data-k="${k}" class="${k === 'ajukan' ? 'aksi' : ''} ${state.menu === k ? 'on' : ''}" aria-label="${esc(t)}">${ic(icon)}<span class="nl">${esc(t)}</span><span class="ns">${esc(pendek || t)}</span>${k === 'users' && pend ? `<span class="badge">${pend}</span>` : ''}</button>`; }).join('');
-  $('#nav').querySelectorAll('button').forEach(b => b.onclick = () => b.dataset.k === 'ajukan' ? (state.menu !== 'incoming' && go('incoming'), formPengajuanMY()) : go(b.dataset.k));
+  $('#nav').innerHTML = menus().map(([k, t, icon, g, pendek]) => { const lab = g && g !== lastG ? `<div class="nav-label">${g}</div>` : ''; lastG = g || lastG; return `${lab}<button type="button" data-k="${k}" class="${k === 'ajukan' ? 'aksi' : ''}${k === 'tbr' ? 'ext' : ''} ${state.menu === k ? 'on' : ''}" aria-label="${esc(t)}">${ic(icon)}<span class="nl">${esc(t)}</span><span class="ns">${esc(pendek || t)}</span>${k === 'users' && pend ? `<span class="badge">${pend}</span>` : ''}</button>`; }).join('');
+  $('#nav').querySelectorAll('button').forEach(b => b.onclick = () => b.dataset.k === 'tbr' ? bukaTBR() : b.dataset.k === 'ajukan' ? (state.menu !== 'incoming' && go('incoming'), formPengajuanMY()) : go(b.dataset.k));
 }
 function go(k) {
-  if (!menus().some(m => m[0] === k) || k === 'ajukan') k = 'incoming';
+  if (!menus().some(m => m[0] === k) || k === 'ajukan' || k === 'tbr') k = 'incoming';
   state.menu = k; renderNav();
   $('#crumb').textContent = (menus().find(m => m[0] === k) || [])[1] || '';
   $('#view').innerHTML = '<p class="muted">Memuat…</p>';
@@ -1355,16 +1446,24 @@ async function viewStaging() {
 
 /* ================= PENGGUNA (ADMIN RAJA) ================= */
 async function viewUsers() {
-  const { data, error } = await sb.from('profiles').select('*').order('created_at', { ascending: false });
+  const [{ data, error }, rq] = await Promise.all([
+    sb.from('profiles').select('*').order('created_at', { ascending: false }),
+    sb.from('reset_password').select('*').eq('status', 'menunggu').order('dibuat_at', { ascending: true })]);
   if (error) return $('#view').innerHTML = `<div class="msg err">${esc(errText(error))}</div>`;
   await loadMasterMY();
+  const reqs = rq.data || [], byId = Object.fromEntries(data.map(u => [u.id, u]));
   $('#view').innerHTML = `<div class="head"><div><div class="eyebrow">Khusus Admin Raja</div><h2>Pengguna</h2><div class="desc">Akun baru berstatus Menunggu. Pilih role lalu aktifkan. Untuk Marketing Yokke, tautkan juga ke Nama MY supaya Nama dan NIP terisi otomatis di pengajuannya.</div></div></div>
+  ${reqs.length ? `<div class="panel rq"><div class="ptitle"><h3>Permintaan reset password</h3><small>${num(reqs.length)} menunggu</small></div>
+    <div class="rq-list">${reqs.map(r => { const u = byId[r.user_id] || { nama: r.username }; return `<div class="rq-item" data-req="${r.id}" data-user="${r.user_id}">
+      <div class="avatar" style="width:36px;height:36px;font-size:12px">${esc(initials(u.nama))}</div>
+      <div class="rq-who"><b>${esc(u.nama)}</b><div class="sub">@${esc(r.username)}, ${fmtWaktu(r.dibuat_at)}</div>${r.catatan ? `<div class="rq-cat">${esc(r.catatan)}</div>` : ''}</div>
+      <div class="rq-act"><button class="btn ghost sm rqTolak" type="button">Tolak</button><button class="btn sm rqAtur" type="button">${ic('key')}Atur password</button></div></div>`; }).join('')}</div></div>` : ''}
   <div class="panel"><div class="tbl-wrap"><table><thead><tr><th>Nama</th><th>Username</th><th>Jabatan / Unit</th><th>Daftar</th><th>Role</th><th>Nama MY (Marketing)</th><th>Status</th><th></th></tr></thead><tbody>
   ${data.map(u => `<tr data-id="${u.id}"><td><div style="display:flex;gap:10px;align-items:center"><div class="avatar" style="width:32px;height:32px;font-size:12px">${esc(initials(u.nama))}</div><b>${esc(u.nama)}</b></div></td><td>${esc(u.username)}</td><td>${esc(u.jabatan || '–')}<div class="sub">${esc(u.unit_kerja || '')}</div></td><td>${fmtTgl(u.created_at.slice(0, 10))}</td>
   <td><select class="uRole" aria-label="Role" ${u.id === state.profile.id ? 'disabled' : ''}><option value="">Pilih role</option>${Object.entries(ROLE_LABEL).map(([k, t]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${t}</option>`).join('')}</select></td>
   <td><select class="uMy" aria-label="Nama MY"><option value="">Tidak ditautkan</option>${state.masterMY.map(m => `<option value="${m.id}" ${u.my_id === m.id ? 'selected' : ''}>${esc(m.nama)} · ${esc(m.nip)}</option>`).join('')}</select></td>
   <td><select class="uStatus" aria-label="Status" ${u.id === state.profile.id ? 'disabled' : ''}>${['menunggu', 'aktif', 'nonaktif'].map(s => `<option value="${s}" ${u.status === s ? 'selected' : ''}>${s[0].toUpperCase() + s.slice(1)}</option>`).join('')}</select></td>
-  <td>${u.id === state.profile.id ? '<span class="muted">Akunmu</span>' : '<button class="btn sm uSave" type="button">Simpan</button>'}</td></tr>`).join('')}
+  <td class="nw">${u.id === state.profile.id ? '<span class="muted">Akunmu</span>' : `<button class="btn sm uSave" type="button">Simpan</button> <button class="btn ghost sm uPw" type="button" title="Atur password sementara" aria-label="Atur password sementara">${ic('key')}</button>`}</td></tr>`).join('')}
   </tbody></table></div></div>`;
   $('#view').querySelectorAll('.uSave').forEach(b => b.onclick = async () => {
     const tr = b.closest('tr'); const role = tr.querySelector('.uRole').value || null; const status = tr.querySelector('.uStatus').value;
@@ -1375,16 +1474,54 @@ async function viewUsers() {
     if (error) return toast(errText(error), true);
     toast('Pengguna diperbarui'); renderNav();
   });
+  $('#view').querySelectorAll('.uPw').forEach(b => b.onclick = () => formAturPw(byId[b.closest('tr').dataset.id]));
+  $('#view').querySelectorAll('.rqAtur').forEach(b => b.onclick = () => formAturPw(byId[b.closest('.rq-item').dataset.user]));
+  $('#view').querySelectorAll('.rqTolak').forEach(b => b.onclick = async () => {
+    if (!confirm('Tolak permintaan reset ini? Password pengguna tidak berubah.')) return;
+    const { error } = await sb.from('reset_password').update({ status: 'ditolak', diproses_by: state.profile.id, diproses_at: new Date().toISOString() }).eq('id', b.closest('.rq-item').dataset.req);
+    if (error) return toast(errText(error), true);
+    toast('Permintaan ditolak'); renderNav(); viewUsers();
+  });
+}
+
+const pwAcak = () => { const a = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint32Array(10)); return 'Yk-' + [...r].map(x => a[x % a.length]).join(''); };
+function formAturPw(u) {
+  if (!u) return toast('Pengguna tidak ditemukan.', true);
+  modal(`<div class="mh"><h3>Atur password sementara</h3><button class="x" data-close type="button" aria-label="Tutup">${ic('x')}</button></div>
+  <form id="fAtur"><div class="mb">
+    <div class="note" style="margin-top:18px">${ic('info')}<div>Untuk <b>${esc(u.nama)}</b> (@${esc(u.username)}). Setelah masuk dengan password ini, dia wajib membuat password baru.</div></div>
+    <label for="apw">Password sementara</label>
+    <div class="pw-field"><input id="apw" type="text" minlength="6" maxlength="72" required autocomplete="off" spellcheck="false" value="${pwAcak()}"><button class="btn ghost sm" type="button" id="apwAcak">Buat acak</button></div>
+    <div class="hint">Berikan password ini langsung ke pemilik akun, misalnya lewat WhatsApp pribadi.</div>
+  </div><div class="mf"><div class="r"><button class="btn ghost" type="button" data-close>Batal</button><button class="btn" type="submit">Simpan password</button></div></div></form>`);
+  $('#apwAcak').onclick = () => { $('#apw').value = pwAcak(); $('#apw').select(); };
+  $('#fAtur').onsubmit = async e => {
+    e.preventDefault();
+    const pw = $('#apw').value.trim();
+    if (pw.length < 6) return toast('Password minimal 6 karakter.', true);
+    const btn = e.submitter; btn.disabled = true;
+    const { error } = await sb.rpc('atur_password_pengguna', { p_user: u.id, p_password: pw });
+    if (error) { btn.disabled = false; return toast(errText(error), true); }
+    modal(`<div class="mh"><h3>Password sementara tersimpan</h3><button class="x" data-close type="button" aria-label="Tutup">${ic('x')}</button></div>
+    <div class="mb"><p style="margin:18px 0 8px">Berikan data masuk ini ke <b>${esc(u.nama)}</b>:</p>
+      <div class="pw-done"><div><span>Username</span><b>${esc(u.username)}</b></div><div><span>Password sementara</span><b id="pwBaru">${esc(pw)}</b></div></div>
+      <div class="hint">Password ini hanya tampil sekali. Setelah masuk, dia akan diminta membuat password baru.</div></div>
+    <div class="mf"><div class="r"><button class="btn ghost" type="button" id="pwSalin">Salin</button><button class="btn" type="button" data-close>Selesai</button></div></div>`);
+    $('#pwSalin').onclick = async () => { try { await navigator.clipboard.writeText(`Dashboard Yokke\nUsername: ${u.username}\nPassword sementara: ${pw}`); toast('Tersalin'); } catch (_) { toast('Tidak bisa menyalin otomatis. Salin manual dari layar.', true); } };
+    renderNav(); viewUsers();
+  };
 }
 
 /* ================= MODAL ================= */
-function modal(html) {
+let modalKunci = false;
+function modal(html, opt = {}) {
+  modalKunci = !!opt.kunci;
   $('#modalRoot').innerHTML = `<div class="overlay"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
-  $('#modalRoot').querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal);
+  $('#modalRoot').querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeModal());
   $('#modalRoot .overlay').onclick = e => { if (e.target.classList.contains('overlay')) closeModal(); };
   const f = $('#modalRoot').querySelector('input:not([disabled]),select:not([disabled]),textarea:not([disabled])'); if (f) f.focus();
 }
-function closeModal() { $('#modalRoot').innerHTML = ''; }
+function closeModal(paksa) { if (modalKunci && !paksa) return; modalKunci = false; $('#modalRoot').innerHTML = ''; }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
