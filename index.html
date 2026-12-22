@@ -262,6 +262,22 @@ th.r,td.r{text-align:right}
 .ia-bar i{display:block;height:100%;background:var(--navy);border-radius:99px}
 .ia-pct{color:var(--body);font-size:13px}
 .ia-tbl tfoot td{position:sticky;bottom:0;background:#F4F7F8;border-top:1px solid var(--line);font-weight:800;color:var(--navy);padding:13px 14px}
+.ia-name{all:unset;cursor:pointer;display:block;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px;border-radius:4px}
+.ia-name:hover{color:var(--brand-ink);text-decoration:underline;text-underline-offset:3px}
+.ia-name:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.modal.wide{max-width:1120px}
+.rc-h{display:flex;align-items:center;gap:14px;min-width:0}
+.rc-h .ia-av{width:42px;height:42px;font-size:13px;display:grid}
+.rc-h .sub{margin-top:2px}
+.rc-st{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.rc-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--body);cursor:pointer}
+.rc-chip b{color:var(--text);font-weight:800}
+.rc-chip:hover{border-color:#BFCBD3}
+.rc-chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.rc-chip.on b{color:#fff}
+.rc-wrap{max-height:56vh}
+.rc-wrap td{white-space:nowrap}
+.rc-st-c{display:inline-flex;align-items:center;gap:7px;font-weight:600}
 .ia-tbl tr.saya td{background:var(--brand-50)}
 .ia-tbl tr.saya .ia-av{background:var(--brand);color:var(--navy)}
 tr.saya td{background:var(--brand-50)}
@@ -373,7 +389,11 @@ tfoot td{background:#FAFBFB;border-top:1px solid var(--line)}
   .ia-tbl th:nth-child(1),.ia-tbl td:nth-child(1){display:none}
   .ia-tbl th:nth-child(2),.ia-tbl td:nth-child(2){left:0}
   .ia-tbl th:nth-child(2),.ia-tbl td:nth-child(2){min-width:180px;max-width:200px}
-  .ia-who b{max-width:170px}
+  .ia-who b,.ia-name{max-width:170px}
+  .rc-wrap{max-height:none}
+  .rc-st{flex-wrap:nowrap;overflow-x:auto;margin:14px -18px 0;padding:2px 18px 4px;scrollbar-width:none}
+  .rc-chip{flex:none}
+  .rc-h .ia-av{display:none}
   .ia-tbl th.ia-totc{min-width:150px}
   .ia-bar{width:60px}
   .ia-av{display:none}
@@ -1243,19 +1263,51 @@ async function viewStaging() {
     const cnt = {}; vals.forEach(v => cnt[v] = R.filter(r => String(r[ci] ?? '(kosong)') === v).length);
     const cols = vals.sort((a, b) => cnt[b] - cnt[a]).slice(0, 8);
     const map = new Map();
-    R.forEach(r => {
+    R.forEach((r, i) => {
       const p = pisahNamaNip(ni >= 0 ? r[ni] : '', pi >= 0 ? r[pi] : '');
       const nama = ni >= 0 ? p.nama || '(tanpa nama)' : 'Semua';
       const nip = p.nip;
       const key = nip ? 'n:' + normNip(nip) : 'm:' + normNama(nama);
-      if (!map.has(key)) map.set(key, { nama, nip, total: 0, by: {} });
-      const o = map.get(key); o.total++;
+      if (!map.has(key)) map.set(key, { key, nama, nip, total: 0, by: {}, idx: [] });
+      const o = map.get(key); o.total++; o.idx.push(i);
       if (ci >= 0) { const v = String(r[ci] ?? '(kosong)'); const kk = cols.includes(v) ? v : 'Lainnya'; o.by[kk] = (o.by[kk] || 0) + 1; }
     });
     const lain = ci >= 0 && vals.length > cols.length;
     pivot = { cols: lain ? [...cols, 'Lainnya'] : cols, rows: [...map.values()].sort((a, b) => b.total - a.total) };
   };
   const warnaSt = k => /approv|setuju|aktif|done|selesai|sukses|live/i.test(k) ? '#1C7F5C' : /reject|tolak|batal|gagal|cancel/i.test(k) ? '#B6402F' : /pend|proses|review|tunggu|wait|cek/i.test(k) ? '#C98A12' : k === 'Lainnya' ? '#9AA8B2' : '#00B4E5';
+  const bisaRinci = o => !can('marketing') || (myMe && ((o.nip && normNip(o.nip) === normNip(myMe.nip)) || normNama(o.nama) === normNama(myMe.nama)));
+  const rinci = o => {
+    if (!o) return;
+    const ni = H.indexOf(s.nama), pi = H.indexOf(s.nip), ci = H.indexOf(s.pecah);
+    const kol = H.map((h, i) => i).filter(i => i !== ni && i !== pi);
+    const adaNo = kol.some(i => /^(no\.?|#|nomor)$/i.test(String(H[i]).trim()));
+    const data = o.idx.map(i => R[i]);
+    const f = { st: '', q: '', pg: 0 };
+    const stList = ci >= 0 ? Object.entries(data.reduce((a, r) => { const v = String(r[ci] ?? '').trim() || '(kosong)'; a[v] = (a[v] || 0) + 1; return a; }, {})).sort((a, b) => b[1] - a[1]) : [];
+    modal(`<div class="mh"><div class="rc-h"><span class="ia-av">${esc(initials(o.nama))}</span><div><h3>${esc(o.nama)}</h3><div class="sub">${o.nip ? `NIP ${esc(o.nip)}` : 'NIP tidak ada'} &nbsp;·&nbsp; ${num(o.total)} aplikasi</div></div></div><button class="x" data-close type="button" aria-label="Tutup">${ic('x')}</button></div>
+    <div class="mb">
+      ${stList.length ? `<div class="rc-st" role="group" aria-label="Saring status"><button type="button" class="rc-chip on" data-st="">Semua <b>${num(o.total)}</b></button>${stList.map(([k, v]) => `<button type="button" class="rc-chip" data-st="${esc(k)}"><i class="ia-dot" style="background:${warnaSt(k)}"></i>${esc(k)} <b>${num(v)}</b></button>`).join('')}</div>` : ''}
+      <div class="toolbar" style="margin-top:14px"><div class="search">${ic('search')}<input id="rcQ" placeholder="Cari merchant, MID, atau isi kolom lain" aria-label="Cari di rincian"></div><button class="btn ghost" type="button" id="rcCsv">${ic('down')}Unduh rincian</button></div>
+      <div class="tbl-wrap rc-wrap"><table><thead><tr>${adaNo ? '' : '<th>No</th>'}${kol.map(i => `<th>${esc(H[i])}</th>`).join('')}</tr></thead><tbody id="rcBody"></tbody></table></div>
+      <div class="pager"><span id="rcInfo"></span><span><button class="btn ghost sm" id="rcPrev" type="button">‹ Sebelumnya</button><button class="btn ghost sm" id="rcNext" type="button">Berikutnya ›</button></span></div>
+    </div><div class="mf"><div class="r"><button class="btn ghost" type="button" data-close>Tutup</button></div></div>`);
+    document.querySelector('.modal').classList.add('wide');
+    const saring = () => data.filter(r => (!f.st || (String(r[ci] ?? '').trim() || '(kosong)') === f.st) && (!f.q || r.some(c => String(c ?? '').toLowerCase().includes(f.q))));
+    const sel = c => c === ci;
+    const draw = () => {
+      const rows = saring(), per = 25, pages = Math.max(1, Math.ceil(rows.length / per)); f.pg = Math.min(f.pg, pages - 1);
+      $('#rcBody').innerHTML = rows.slice(f.pg * per, f.pg * per + per).map((r, j) => `<tr>${adaNo ? '' : `<td class="muted">${f.pg * per + j + 1}</td>`}${kol.map(i => sel(i) ? `<td class="nw"><span class="rc-st-c"><i class="ia-dot" style="background:${warnaSt(String(r[i] ?? ''))}"></i>${esc(r[i] ?? '')}</span></td>` : `<td>${esc(r[i] ?? '')}</td>`).join('')}</tr>`).join('') || emptyRow(kol.length + (adaNo ? 0 : 1), 'Tidak ada aplikasi yang cocok.');
+      $('#rcInfo').textContent = rows.length ? `${f.pg * per + 1}–${Math.min(rows.length, f.pg * per + per)} dari ${num(rows.length)} aplikasi` : '';
+      $('#rcPrev').disabled = f.pg === 0; $('#rcNext').disabled = f.pg >= pages - 1;
+    };
+    document.querySelectorAll('.rc-chip').forEach(b => b.onclick = () => { f.st = b.dataset.st; f.pg = 0; document.querySelectorAll('.rc-chip').forEach(x => x.classList.toggle('on', x === b)); draw(); });
+    $('#rcQ').oninput = e => { f.q = e.target.value.toLowerCase(); f.pg = 0; draw(); };
+    $('#rcPrev').onclick = () => { f.pg--; draw(); };
+    $('#rcNext').onclick = () => { f.pg++; draw(); };
+    $('#rcCsv').onclick = () => csvDownload(`rincian-${o.nama.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.csv`, ['Nama', 'NIP', ...kol.map(i => H[i])], saring().map(r => [o.nama, o.nip, ...kol.map(i => r[i])]));
+    draw();
+  };
   const drawPivot = () => {
     const q = s.q.toLowerCase();
     const val = (o, k) => k === 'nama' ? o.nama.toLowerCase() : k === 'total' ? o.total : (o.by[k] || 0);
@@ -1269,12 +1321,13 @@ async function viewStaging() {
     $('#stPivot').innerHTML = `<thead><tr><th class="c">#</th>${th('nama', 'Marketing')}${th('total', 'Total aplikasi', 'r ia-totc')}<th class="r ia-pc">Porsi</th>${pivot.cols.map(c => th(c, c, 'r ia-st', warnaSt(c))).join('')}</tr></thead><tbody>
       ${rows.length ? rows.map((o, i) => `<tr class="${saya(o) ? 'saya' : ''}">
         <td class="c ia-rk">${i + 1}</td>
-        <td><div class="ia-who"><span class="ia-av">${esc(initials(o.nama))}</span><div><b>${esc(o.nama)}</b>${saya(o) ? '<span class="ia-me">Kamu</span>' : ''}<div class="sub">${o.nip ? `NIP ${esc(o.nip)}` : 'NIP tidak ada'}</div></div></div></td>
+        <td><div class="ia-who"><span class="ia-av">${esc(initials(o.nama))}</span><div>${bisaRinci(o) ? `<button type="button" class="ia-name" data-key="${esc(o.key)}" title="Lihat rincian ${esc(o.nama)}">${esc(o.nama)}</button>` : `<b>${esc(o.nama)}</b>`}${saya(o) ? '<span class="ia-me">Kamu</span>' : ''}<div class="sub">${o.nip ? `NIP ${esc(o.nip)}` : 'NIP tidak ada'}</div></div></div></td>
         <td class="r ia-totc"><div class="ia-tot"><span class="ia-bar"><i style="width:${(o.total / max * 100).toFixed(1)}%"></i></span><b>${num(o.total)}</b></div></td>
         <td class="r ia-pct ia-pc">${all ? (o.total / all * 100).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '0'}%</td>
         ${pivot.cols.map(c => `<td class="r ia-n ia-st">${o.by[c] ? num(o.by[c]) : '<span class="ia-z">0</span>'}</td>`).join('')}</tr>`).join('')
         : emptyRow(4 + pivot.cols.length, 'Tidak ada nama atau NIP yang cocok dengan pencarian.')}
       </tbody>${rows.length ? `<tfoot><tr><td class="c"></td><td>Total ${q ? 'hasil pencarian' : 'semua'}</td><td class="r ia-totc">${num(all)}</td><td class="r ia-pc">${q ? ((all / Math.max(1, R.length)) * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 }) : '100'}%</td>${pivot.cols.map(c => `<td class="r ia-st">${num(tot(c))}</td>`).join('')}</tr></tfoot>` : ''}`;
+    $('#stPivot').querySelectorAll('.ia-name').forEach(b => b.onclick = () => rinci(pivot.rows.find(o => o.key === b.dataset.key)));
     $('#stPivot').querySelectorAll('[data-sort]').forEach(b => b.onclick = () => { const k = b.dataset.sort; s.dir = s.sort === k ? -s.dir : (k === 'nama' ? 1 : -1); s.sort = k; drawPivot(); });
     $('#stKpi').innerHTML = kpi('file', '', 'Total aplikasi', num(R.length)) + kpi('users', 'ok', 'Jumlah marketing', num(pivot.rows.length)) +
       kpi('chart', 'warn', 'Rata-rata per marketing', (pivot.rows.length ? (R.length / pivot.rows.length) : 0).toLocaleString('id-ID', { maximumFractionDigits: 1 })) +
